@@ -3,6 +3,7 @@ using Atlas.UI.Panels;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.UI;
@@ -25,6 +26,7 @@ public sealed class AtlasMapUIState : UIState
     private AtlasCategoryTabButton? _deathCategoryButton;
     private AtlasDeathDeleteConfirmation? _deleteConfirmation;
     private int _refreshTimer;
+    private bool _isMouseInteractingWithInterface;
 
     public override void OnInitialize()
     {
@@ -66,14 +68,22 @@ public sealed class AtlasMapUIState : UIState
 
     public override void Update(GameTime gameTime)
     {
+        var mouseOverInterfaceBeforeUpdate = IsMouseOverInterface();
+
+        if (mouseOverInterfaceBeforeUpdate)
+        {
+            BlockVanillaMapInput();
+        }
+
         base.Update(gameTime);
         SyncCategoryButtons();
 
-        if (IsMouseOverInterface())
+        var mouseOverInterface = IsMouseOverInterface();
+        UpdateInterfaceInteractionState(mouseOverInterface);
+
+        if (mouseOverInterface || _isMouseInteractingWithInterface)
         {
-            Main.LocalPlayer.mouseInterface = true;
-            Main.mouseLeft = false;
-            Main.mouseRight = false;
+            BlockVanillaMapInput();
         }
 
         if (_navigationPanel?.Visible != true)
@@ -93,15 +103,47 @@ public sealed class AtlasMapUIState : UIState
         _atlasButton?.SetActive(false);
         CloseDeleteConfirmation();
         HideCategoryButtons();
+        _isMouseInteractingWithInterface = false;
     }
 
     public bool IsMouseOverInterface()
     {
-        return _atlasButton?.IsMouseHovering == true
-            || _navigationPanel?.IsMouseOverPanel() == true
-            || _npcCategoryButton?.IsMouseOverButton == true
-            || _deathCategoryButton?.IsMouseOverButton == true
-            || _deleteConfirmation?.ContainsPoint(Main.MouseScreen) == true;
+        return _isMouseInteractingWithInterface || IsCursorOverInterface();
+    }
+
+    private bool IsCursorOverInterface()
+    {
+        var mousePosition = Main.MouseScreen;
+        var panelVisible = _navigationPanel?.Visible == true;
+
+        return _atlasButton?.ContainsPoint(mousePosition) == true
+            || panelVisible && (_navigationPanel?.ContainsPoint(mousePosition) == true
+                || _navigationPanel?.IsMouseOverPanel() == true
+                || _npcCategoryButton?.ContainsPoint(mousePosition) == true
+                || _npcCategoryButton?.IsMouseOverButton == true
+                || _deathCategoryButton?.ContainsPoint(mousePosition) == true
+                || _deathCategoryButton?.IsMouseOverButton == true)
+            || _deleteConfirmation?.ContainsPoint(mousePosition) == true;
+    }
+
+    private void UpdateInterfaceInteractionState(bool mouseOverInterface)
+    {
+        if (mouseOverInterface && (Main.mouseLeft || Main.mouseRight))
+        {
+            _isMouseInteractingWithInterface = true;
+            return;
+        }
+
+        if (!Main.mouseLeft && !Main.mouseRight)
+        {
+            _isMouseInteractingWithInterface = false;
+        }
+    }
+
+    private static void BlockVanillaMapInput()
+    {
+        Main.LocalPlayer.mouseInterface = true;
+        PlayerInput.LockVanillaMouseScroll("Atlas");
     }
 
     public void OpenDeathDeleteConfirmationFromMap()
