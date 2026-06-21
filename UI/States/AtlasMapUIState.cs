@@ -19,38 +19,64 @@ public sealed class AtlasMapUIState : UIState
     private const float PanelWidth = 318f;
     private const float PanelHeight = 470f;
 
-    private AtlasMapIconButton? _npcButton;
-    private AtlasNpcPanel? _npcPanel;
+    private AtlasBareIconButton? _atlasButton;
+    private AtlasNavigationPanel? _navigationPanel;
+    private AtlasCategoryTabButton? _npcCategoryButton;
+    private AtlasCategoryTabButton? _deathCategoryButton;
+    private AtlasDeathDeleteConfirmation? _deleteConfirmation;
     private int _refreshTimer;
 
     public override void OnInitialize()
     {
         Main.instance.LoadItem(ItemID.Compass);
 
-        _npcButton = new AtlasMapIconButton(
+        _atlasButton = new AtlasBareIconButton(
             () => TextureAssets.Item[ItemID.Compass].Value,
-            Language.GetTextValue("Mods.Atlas.UI.OpenNpcPanel"),
+            () => Language.GetTextValue("Mods.Atlas.UI.OpenAtlas"),
             ToggleNpcPanel);
-        _npcButton.Left.Set(ToolbarLeft, 0f);
-        _npcButton.Top.Set(ToolbarTop, 0f);
-        _npcButton.Width.Set(ButtonSize, 0f);
-        _npcButton.Height.Set(ButtonSize, 0f);
-        Append(_npcButton);
+        _atlasButton.Left.Set(ToolbarLeft, 0f);
+        _atlasButton.Top.Set(ToolbarTop, 0f);
+        _atlasButton.Width.Set(ButtonSize, 0f);
+        _atlasButton.Height.Set(ButtonSize, 0f);
+        Append(_atlasButton);
 
-        _npcPanel = new AtlasNpcPanel();
-        _npcPanel.Left.Set(PanelLeft, 0f);
-        _npcPanel.Top.Set(PanelTop, 0f);
-        _npcPanel.Width.Set(PanelWidth, 0f);
-        _npcPanel.Height.Set(PanelHeight, 0f);
-        _npcPanel.Hide();
-        Append(_npcPanel);
+        _navigationPanel = new AtlasNavigationPanel(OpenDeathDeleteConfirmation);
+        _navigationPanel.Left.Set(PanelLeft, 0f);
+        _navigationPanel.Top.Set(PanelTop, 0f);
+        _navigationPanel.Width.Set(PanelWidth, 0f);
+        _navigationPanel.Height.Set(PanelHeight, 0f);
+        _navigationPanel.Hide();
+        Append(_navigationPanel);
+
+        Main.instance.LoadItem(ItemID.LifeformAnalyzer);
+        Main.instance.LoadItem(ItemID.Tombstone);
+
+        _npcCategoryButton = CreateCategoryButton(
+            ItemID.LifeformAnalyzer,
+            "Mods.Atlas.UI.TownNpcs",
+            AtlasMapCategory.TownNpcs,
+            PanelLeft + 61f);
+        _deathCategoryButton = CreateCategoryButton(
+            ItemID.Tombstone,
+            "Mods.Atlas.UI.DeathPoints.Title",
+            AtlasMapCategory.DeathPoints,
+            PanelLeft + 107f);
+        HideCategoryButtons();
     }
 
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
+        SyncCategoryButtons();
 
-        if (_npcPanel?.Visible != true)
+        if (IsMouseOverInterface())
+        {
+            Main.LocalPlayer.mouseInterface = true;
+            Main.mouseLeft = false;
+            Main.mouseRight = false;
+        }
+
+        if (_navigationPanel?.Visible != true)
         {
             return;
         }
@@ -58,36 +84,125 @@ public sealed class AtlasMapUIState : UIState
         _refreshTimer++;
         if (_refreshTimer < 30) return;
         _refreshTimer = 0;
-        _npcPanel.RefreshNpcRows();
+        _navigationPanel.Refresh();
     }
 
     public void ClosePanel()
     {
-        _npcPanel?.Hide();
-        _npcButton?.SetActive(false);
+        _navigationPanel?.Hide();
+        _atlasButton?.SetActive(false);
+        CloseDeleteConfirmation();
+        HideCategoryButtons();
     }
 
     public bool IsMouseOverInterface()
     {
-        return _npcButton?.IsMouseHovering == true
-            || _npcPanel?.IsMouseOverPanel() == true;
+        return _atlasButton?.IsMouseHovering == true
+            || _navigationPanel?.IsMouseOverPanel() == true
+            || _npcCategoryButton?.IsMouseOverButton == true
+            || _deathCategoryButton?.IsMouseOverButton == true
+            || _deleteConfirmation?.ContainsPoint(Main.MouseScreen) == true;
     }
 
-    private void ToggleNpcPanel()
+    public void OpenDeathDeleteConfirmationFromMap()
     {
-        if (_npcPanel is null || _npcButton is null)
+        if (_navigationPanel is null || _atlasButton is null)
         {
             return;
         }
 
-        if (_npcPanel.Visible)
+        _navigationPanel.ShowDeathPoints();
+        _atlasButton.SetActive(true);
+        ShowCategoryButtons();
+        SyncCategoryButtons();
+        OpenDeathDeleteConfirmation();
+    }
+
+    private void ToggleNpcPanel()
+    {
+        if (_navigationPanel is null || _atlasButton is null)
+        {
+            return;
+        }
+
+        if (_navigationPanel.Visible)
         {
             ClosePanel();
             return;
         }
 
-        _npcPanel.Show();
-        _npcPanel.RefreshNpcRows(force: true);
-        _npcButton.SetActive(true);
+        _navigationPanel.Show();
+        _navigationPanel.Refresh(force: true);
+        _atlasButton.SetActive(true);
+        ShowCategoryButtons();
+        SyncCategoryButtons();
+    }
+
+    private AtlasCategoryTabButton CreateCategoryButton(
+        int itemId,
+        string localizationKey,
+        AtlasMapCategory category,
+        float left)
+    {
+        var button = new AtlasCategoryTabButton(
+            () => TextureAssets.Item[itemId].Value,
+            () => Language.GetTextValue(localizationKey),
+            () =>
+            {
+                _navigationPanel?.SelectCategory(category);
+                SyncCategoryButtons();
+            });
+        button.Left.Set(left, 0f);
+        button.Top.Set(PanelTop - 34f, 0f);
+        button.Width.Set(40f, 0f);
+        button.Height.Set(40f, 0f);
+        Append(button);
+        return button;
+    }
+
+    private void SyncCategoryButtons()
+    {
+        if (_navigationPanel is null)
+        {
+            return;
+        }
+
+        _npcCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.TownNpcs);
+        _deathCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.DeathPoints);
+    }
+
+    private void ShowCategoryButtons()
+    {
+        _npcCategoryButton?.Show();
+        _deathCategoryButton?.Show();
+    }
+
+    private void HideCategoryButtons()
+    {
+        _npcCategoryButton?.Hide();
+        _deathCategoryButton?.Hide();
+    }
+
+    private void OpenDeathDeleteConfirmation()
+    {
+        if (_deleteConfirmation is not null || _navigationPanel is null)
+        {
+            return;
+        }
+
+        _deleteConfirmation = new AtlasDeathDeleteConfirmation(
+            () =>
+            {
+                _navigationPanel.ClearAllDeathPoints();
+                CloseDeleteConfirmation();
+            },
+            CloseDeleteConfirmation);
+        Append(_deleteConfirmation);
+    }
+
+    private void CloseDeleteConfirmation()
+    {
+        _deleteConfirmation?.Remove();
+        _deleteConfirmation = null;
     }
 }

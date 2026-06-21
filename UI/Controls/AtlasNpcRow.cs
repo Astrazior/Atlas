@@ -1,6 +1,7 @@
 using System;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
+using Atlas.UI.Styling;
 using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -62,7 +63,7 @@ public sealed class AtlasNpcRow : UIElement
             spriteBatch,
             npc.FullName,
             new Vector2(bounds.X + 51f, bounds.Y + 14f),
-            new Color(250, 224, 173),
+            AtlasTheme.RowTitleText,
             0.78f);
 
         if (IsMouseHovering)

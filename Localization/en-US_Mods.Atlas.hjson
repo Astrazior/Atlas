@@ -1,7 +1,32 @@
 UI: {
-	OpenNpcPanel: Town NPCs
+	OpenAtlas: Atlas
 	TownNpcs: Town NPCs
 	NoTownNpcs: No town NPCs are currently present.
+
+	DeathPoints: {
+		Title: Death points
+		Empty: No death point is currently recorded.
+		LastDeath: Last death
+		Details: "{0}, {1} • {2}"
+		RowTooltip:
+			'''
+			Left click: focus map
+			Right click: delete
+			'''
+		JustNow: just now
+		MinutesAgo: "{0} min ago"
+		HoursAgo: "{0} h ago"
+		DaysAgo: "{0} d ago"
+		DeleteTitle: Delete death points?
+		DeleteWarning:
+			'''
+			The points will be removed from the map.
+			The action cannot be undone.
+			'''
+		ConfirmDelete: Delete the recorded death point permanently
+		CancelDelete: Keep the point and close this confirmation
+		ClearAll: Clear all death points
+	}
 
 	NpcStatus: {
 		Homeless: No assigned home

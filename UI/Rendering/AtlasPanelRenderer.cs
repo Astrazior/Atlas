@@ -1,4 +1,5 @@
 using System;
+using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria.GameContent;
@@ -53,8 +54,8 @@ internal static class AtlasPanelRenderer
         Draw(
             spriteBatch,
             bounds,
-            new Color(77, 52, 34, 248),
-            new Color(170, 116, 57));
+            AtlasTheme.PanelBackground,
+            AtlasTheme.PanelBorder);
     }
 
     public static void DrawParchmentTooltip(SpriteBatch spriteBatch, Rectangle bounds)
@@ -62,8 +63,8 @@ internal static class AtlasPanelRenderer
         Draw(
             spriteBatch,
             bounds,
-            new Color(205, 169, 105, 252),
-            new Color(127, 76, 34));
+            AtlasTheme.ParchmentBackground,
+            AtlasTheme.ParchmentBorder);
 
         var inner = bounds;
         inner.Inflate(-7, -7);
@@ -71,9 +72,9 @@ internal static class AtlasPanelRenderer
             spriteBatch,
             inner,
             5,
-            new Color(231, 205, 149),
-            new Color(211, 177, 113),
-            new Color(184, 139, 79));
+            AtlasTheme.ParchmentTop,
+            AtlasTheme.ParchmentMiddle,
+            AtlasTheme.ParchmentBottom);
     }
 
     public static void DrawBronzeInset(
@@ -82,11 +83,11 @@ internal static class AtlasPanelRenderer
         bool highlighted)
     {
         var border = highlighted
-            ? new Color(225, 168, 80)
-            : new Color(139, 92, 48);
+            ? AtlasTheme.InsetBorderHighlighted
+            : AtlasTheme.InsetBorder;
         var background = highlighted
-            ? new Color(112, 75, 42)
-            : new Color(85, 58, 38);
+            ? AtlasTheme.InsetBackgroundHighlighted
+            : AtlasTheme.InsetBackground;
 
         Draw(
             spriteBatch,

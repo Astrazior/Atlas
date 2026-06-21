@@ -2,6 +2,7 @@ using System;
 using Atlas.Data.Models;
 using Atlas.Data.Resolvers;
 using Atlas.UI.Rendering;
+using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -53,7 +54,7 @@ public static class AtlasNpcTooltip
             spriteBatch,
             info.Name,
             new Vector2(bounds.X + 79f, bounds.Y + 17f),
-            new Color(45, 39, 34),
+            AtlasTheme.InkTitle,
             0.85f);
 
         DrawHeaderStats(spriteBatch, new Vector2(bounds.X + 79f, bounds.Y + 45f), info);
@@ -131,7 +132,7 @@ public static class AtlasNpcTooltip
             spriteBatch,
             text,
             new Vector2(bounds.X + 27f, bounds.Y + 3f),
-            new Color(52, 46, 40),
+            AtlasTheme.InkText,
             0.62f);
     }
 
@@ -149,7 +150,7 @@ public static class AtlasNpcTooltip
             spriteBatch,
             text,
             new Vector2(bounds.X + 27f, bounds.Y + 3f),
-            new Color(52, 46, 40),
+            AtlasTheme.InkText,
             0.62f);
     }
 
@@ -167,7 +168,7 @@ public static class AtlasNpcTooltip
             spriteBatch,
             $"{info.Life}/{info.LifeMax}",
             position + new Vector2(22f, 0f),
-            new Color(52, 46, 40),
+            AtlasTheme.InkText,
             0.62f);
 
         var defenseX = position.X + 104f;
@@ -179,7 +180,7 @@ public static class AtlasNpcTooltip
             spriteBatch,
             info.Defense.ToString(),
             new Vector2(defenseX + 15f, position.Y),
-            new Color(52, 46, 40),
+            AtlasTheme.InkText,
             0.62f);
 
         var attackX = position.X + 164f;
@@ -188,7 +189,7 @@ public static class AtlasNpcTooltip
             spriteBatch,
             $"+{info.AttackBonusPercent}%",
             new Vector2(attackX + 15f, position.Y),
-            new Color(52, 46, 40),
+            AtlasTheme.InkText,
             0.62f);
     }
 

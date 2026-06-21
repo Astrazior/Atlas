@@ -1,5 +1,5 @@
 using System;
-using Atlas.UI.Rendering;
+using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -9,18 +9,24 @@ using Terraria.UI;
 
 namespace Atlas.UI.Controls;
 
-public sealed class AtlasMapIconButton : UIElement
+public sealed class AtlasBareIconButton : UIElement
 {
     private readonly Func<Texture2D> _texture;
-    private readonly string _hoverText;
+    private readonly Func<string> _tooltip;
     private readonly Action _onClick;
+    private readonly Color _color;
     private bool _active;
 
-    public AtlasMapIconButton(Func<Texture2D> texture, string hoverText, Action onClick)
+    public AtlasBareIconButton(
+        Func<Texture2D> texture,
+        Func<string> tooltip,
+        Action onClick,
+        Color? color = null)
     {
         _texture = texture;
-        _hoverText = hoverText;
+        _tooltip = tooltip;
         _onClick = onClick;
+        _color = color ?? Color.White;
         OnLeftClick += HandleClick;
     }
 
@@ -47,30 +53,30 @@ public sealed class AtlasMapIconButton : UIElement
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         var bounds = GetDimensions().ToRectangle();
-        if (IsMouseHovering)
-        {
-            Main.hoverItemName = _hoverText;
-        }
-
-        AtlasPanelRenderer.DrawBronzeInset(spriteBatch, bounds, IsMouseHovering || _active);
-
         var texture = _texture();
-        var scale = MathF.Min(30f / texture.Width, 30f / texture.Height);
-        if (IsMouseHovering)
+        var targetSize = MathF.Min(bounds.Width, bounds.Height) - 4f;
+        var scale = MathF.Min(targetSize / texture.Width, targetSize / texture.Height);
+
+        if (IsMouseHovering || _active)
         {
-            scale *= 1.06f;
+            scale *= 1.08f;
         }
 
         spriteBatch.Draw(
             texture,
             bounds.Center.ToVector2(),
             null,
-            Color.White,
+            _color,
             0f,
             texture.Size() * 0.5f,
             scale,
             SpriteEffects.None,
             0f);
+
+        if (IsMouseHovering)
+        {
+            AtlasPaperTooltip.Request(_tooltip());
+        }
     }
 
     private void HandleClick(UIMouseEvent evt, UIElement listeningElement)

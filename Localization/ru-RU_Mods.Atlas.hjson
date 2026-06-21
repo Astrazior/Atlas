@@ -1,7 +1,32 @@
 UI: {
-	OpenNpcPanel: Городские NPC
+	OpenAtlas: Atlas
 	TownNpcs: Городские NPC
 	NoTownNpcs: В мире сейчас нет городских NPC.
+
+	DeathPoints: {
+		Title: Точки смерти
+		Empty: Сохранённой точки смерти сейчас нет.
+		LastDeath: Последняя смерть
+		Details: "{0}, {1} • {2}"
+		RowTooltip:
+			'''
+			ЛКМ: перевести карту
+			ПКМ: удалить
+			'''
+		JustNow: только что
+		MinutesAgo: "{0} мин. назад"
+		HoursAgo: "{0} ч. назад"
+		DaysAgo: "{0} дн. назад"
+		DeleteTitle: Удалить точки смерти?
+		DeleteWarning:
+			'''
+			Точки будут удалены с карты.
+			Действие нельзя отменить.
+			'''
+		ConfirmDelete: Безвозвратно удалить сохранённую точку смерти
+		CancelDelete: Оставить точку и закрыть подтверждение
+		ClearAll: Очистить все точки смерти
+	}
 
 	NpcStatus: {
 		Homeless: Дом не назначен
