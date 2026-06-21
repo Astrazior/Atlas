@@ -1,0 +1,34 @@
+UI: {
+	OpenNpcPanel: Городские NPC
+	TownNpcs: Городские NPC
+	NoTownNpcs: В мире сейчас нет городских NPC.
+
+	NpcStatus: {
+		Homeless: Дом не назначен
+		AtHome: Находится дома
+		Away: Вдали от дома
+	}
+
+	Biomes: {
+		Sky: Небо
+		Surface: Поверхность
+		Underground: Подземелье
+		Caverns: Пещеры
+		Underworld: Преисподняя
+		Ocean: Океан
+		Desert: Пустыня
+		Snow: Снег
+		Jungle: Джунгли
+		Corruption: Искажение
+		Crimson: Багрянец
+		Hallow: Святые земли
+		Mushroom: Грибной биом
+		Dungeon: Данж
+	}
+
+	Tooltips: {
+		Coordinates: Координаты: {0}
+		Biome: Примерный биом: {0}
+		Distance: Расстояние от игрока: {0} блоков
+	}
+}

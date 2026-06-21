@@ -1,0 +1,34 @@
+UI: {
+	OpenNpcPanel: Town NPCs
+	TownNpcs: Town NPCs
+	NoTownNpcs: No town NPCs are currently present.
+
+	NpcStatus: {
+		Homeless: No assigned home
+		AtHome: At home
+		Away: Away from home
+	}
+
+	Biomes: {
+		Sky: Sky
+		Surface: Surface
+		Underground: Underground
+		Caverns: Caverns
+		Underworld: Underworld
+		Ocean: Ocean
+		Desert: Desert
+		Snow: Snow
+		Jungle: Jungle
+		Corruption: Corruption
+		Crimson: Crimson
+		Hallow: Hallow
+		Mushroom: Glowing Mushroom
+		Dungeon: Dungeon
+	}
+
+	Tooltips: {
+		Coordinates: Coordinates: {0}
+		Biome: Approximate biome: {0}
+		Distance: Distance from player: {0} tiles
+	}
+}

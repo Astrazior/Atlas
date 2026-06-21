@@ -1,0 +1,8 @@
+bin/
+obj/
+.idea/
+.vs/
+Properties/launchSettings.json
+*.DotSettings
+*.DotSettings.user
+*.user
