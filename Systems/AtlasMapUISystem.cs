@@ -3,6 +3,7 @@ using Atlas.UI.Controllers;
 using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameInput;
 using Terraria.ModLoader;
 using Terraria.UI;
 
@@ -14,6 +15,7 @@ public sealed class AtlasMapUISystem : ModSystem
     private AtlasMapUIState? _mapState;
     private bool _deleteDeathPointRequested;
     private bool _wasRightMouseDown;
+    private bool _isInterfaceInteractionActive;
 
     public override void Load()
     {
@@ -33,6 +35,7 @@ public sealed class AtlasMapUISystem : ModSystem
     public override void Unload()
     {
         On_Main.DrawMap -= DrawMap;
+        AtlasMapFocusMarkerController.Clear();
         _mapInterface = null;
         _mapState = null;
     }
@@ -41,12 +44,15 @@ public sealed class AtlasMapUISystem : ModSystem
     {
         if (Main.mapFullscreen)
         {
+            AtlasMapFocusMarkerController.Update();
             _mapInterface?.Update(gameTime);
         }
         else
         {
             _mapState?.ClosePanel();
+            AtlasMapFocusMarkerController.Clear();
             _wasRightMouseDown = false;
+            _isInterfaceInteractionActive = false;
         }
     }
 
@@ -55,7 +61,9 @@ public sealed class AtlasMapUISystem : ModSystem
         AtlasNpcTooltip.Clear();
         AtlasPaperTooltip.Clear();
 
-        if (_mapState?.IsMouseOverInterface() != true
+        var blockMapInput = _mapState?.IsMouseOverInterface() == true || _isInterfaceInteractionActive;
+
+        if (!blockMapInput
             && AtlasNativeMapNpcHoverResolver.Resolve(mouseText) is { } hoveredNpc)
         {
             AtlasNpcTooltip.Request(hoveredNpc.whoAmI);
@@ -67,6 +75,9 @@ public sealed class AtlasMapUISystem : ModSystem
             _mapState?.OpenDeathDeleteConfirmationFromMap();
         }
 
+        // Новый marker-controller не использует старый AtlasMapPulseController,
+        // чтобы старый radial/ring-код не мог продолжать рисовать лучи.
+        AtlasMapFocusMarkerController.Draw(Main.spriteBatch);
         _mapInterface?.Draw(Main.spriteBatch, new GameTime());
         AtlasNpcTooltip.DrawPending(Main.spriteBatch);
         AtlasPaperTooltip.DrawPending(Main.spriteBatch);
@@ -75,23 +86,45 @@ public sealed class AtlasMapUISystem : ModSystem
     private void DrawMap(On_Main.orig_DrawMap orig, Main self, GameTime gameTime)
     {
         var mouseOverInterface = _mapState?.IsMouseOverInterface() == true;
+        var mouseButtonDown = Main.mouseLeft || Main.mouseRight;
+
+        if (mouseOverInterface && mouseButtonDown)
+        {
+            _isInterfaceInteractionActive = true;
+        }
+        else if (!mouseButtonDown)
+        {
+            _isInterfaceInteractionActive = false;
+        }
+
+        var blockMapInput = mouseOverInterface || _isInterfaceInteractionActive;
         var rightMouseDown = Main.mouseRight;
-        _deleteDeathPointRequested = !mouseOverInterface
+        _deleteDeathPointRequested = !blockMapInput
             && AtlasNativeDeathMarkerHoverResolver.IsHovered()
             && rightMouseDown
             && !_wasRightMouseDown;
         _wasRightMouseDown = rightMouseDown;
 
-        if (!mouseOverInterface)
+        if (!blockMapInput)
         {
             orig(self, gameTime);
             return;
         }
 
+        PlayerInput.LockVanillaMouseScroll("Atlas");
+
         var mouseLeft = Main.mouseLeft;
         var mouseRight = Main.mouseRight;
+        var scrollWheelDelta = PlayerInput.ScrollWheelDelta;
+        var scrollWheelDeltaForUI = PlayerInput.ScrollWheelDeltaForUI;
+        var scrollWheelValue = PlayerInput.ScrollWheelValue;
+        var scrollWheelValueOld = PlayerInput.ScrollWheelValueOld;
+
         Main.mouseLeft = false;
         Main.mouseRight = false;
+        PlayerInput.ScrollWheelDelta = 0;
+        PlayerInput.ScrollWheelDeltaForUI = 0;
+        PlayerInput.ScrollWheelValueOld = PlayerInput.ScrollWheelValue;
 
         try
         {
@@ -101,6 +134,10 @@ public sealed class AtlasMapUISystem : ModSystem
         {
             Main.mouseLeft = mouseLeft;
             Main.mouseRight = mouseRight;
+            PlayerInput.ScrollWheelDelta = scrollWheelDelta;
+            PlayerInput.ScrollWheelDeltaForUI = scrollWheelDeltaForUI;
+            PlayerInput.ScrollWheelValue = scrollWheelValue;
+            PlayerInput.ScrollWheelValueOld = scrollWheelValueOld;
         }
     }
 }

@@ -15,6 +15,7 @@ public static class AtlasMapFocusController
         }
 
         Main.mapFullscreenPos = worldPosition / 16f;
+        AtlasMapFocusMarkerController.Start(worldPosition);
         SoundEngine.PlaySound(SoundID.MenuOpen);
     }
 }

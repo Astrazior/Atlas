@@ -34,4 +34,7 @@ internal static class AtlasTheme
     public static readonly Color InkDialogTitle = new(54, 43, 35);
     public static readonly Color InkDialogText = new(78, 59, 42);
     public static readonly Color DangerIcon = new(238, 92, 76);
+
+    public static readonly Color HighlightPulseOuter = new(255, 222, 121);
+    public static readonly Color HighlightPulseInner = new(255, 248, 205);
 }
