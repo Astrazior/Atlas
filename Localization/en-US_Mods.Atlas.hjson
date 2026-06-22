@@ -40,6 +40,26 @@ UI: {
 		RowTooltip: Left click: focus map on this point
 	}
 
+	Pylons: {
+		Title: Pylons
+		Empty: No placed pylons are currently available.
+		Details: Coordinates: {0}, {1}
+		RowTooltip: Left click: focus map on this pylon
+
+		Types: {
+			SurfacePurity: Forest Pylon
+			Jungle: Jungle Pylon
+			Hallow: Hallow Pylon
+			Underground: Cavern Pylon
+			Beach: Ocean Pylon
+			Desert: Desert Pylon
+			Snow: Snow Pylon
+			GlowingMushroom: Mushroom Pylon
+			Victory: Universal Pylon
+			Modded: Modded Pylon ({0})
+		}
+	}
+
 	NpcStatus: {
 		Homeless: No assigned home
 		AtHome: At home

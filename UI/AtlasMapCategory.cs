@@ -4,5 +4,6 @@ public enum AtlasMapCategory
 {
     TownNpcs,
     DeathPoints,
-    PlayerPoints
+    PlayerPoints,
+    Pylons
 }

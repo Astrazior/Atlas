@@ -28,6 +28,7 @@ public sealed class AtlasMapUIState : UIState
     private AtlasCategoryTabButton? _npcCategoryButton;
     private AtlasCategoryTabButton? _deathCategoryButton;
     private AtlasCategoryTabButton? _playerCategoryButton;
+    private AtlasCategoryTabButton? _pylonCategoryButton;
     private AtlasDeathDeleteConfirmation? _deleteConfirmation;
     private int _refreshTimer;
     private bool _isMouseInteractingWithInterface;
@@ -57,6 +58,7 @@ public sealed class AtlasMapUIState : UIState
         Main.instance.LoadItem(ItemID.GoldCoin);
         Main.instance.LoadItem(ItemID.Tombstone);
         Main.instance.LoadItem(ItemID.GPS);
+        Main.instance.LoadItem(ItemID.TeleportationPylonPurity);
 
         _npcCategoryButton = CreateGuideCategoryButton(
             "Mods.Atlas.UI.TownNpcs",
@@ -71,6 +73,11 @@ public sealed class AtlasMapUIState : UIState
             "Mods.Atlas.UI.PlayerPoints.Title",
             AtlasMapCategory.PlayerPoints,
             PanelLeft + 153f);
+        _pylonCategoryButton = CreateCategoryButton(
+            ItemID.TeleportationPylonPurity,
+            "Mods.Atlas.UI.Pylons.Title",
+            AtlasMapCategory.Pylons,
+            PanelLeft + 199f);
         HideCategoryButtons();
     }
 
@@ -132,7 +139,9 @@ public sealed class AtlasMapUIState : UIState
                 || _deathCategoryButton?.ContainsPoint(mousePosition) == true
                 || _deathCategoryButton?.IsMouseOverButton == true
                 || _playerCategoryButton?.ContainsPoint(mousePosition) == true
-                || _playerCategoryButton?.IsMouseOverButton == true)
+                || _playerCategoryButton?.IsMouseOverButton == true
+                || _pylonCategoryButton?.ContainsPoint(mousePosition) == true
+                || _pylonCategoryButton?.IsMouseOverButton == true)
             || _deleteConfirmation?.ContainsPoint(mousePosition) == true;
     }
 
@@ -309,6 +318,7 @@ public sealed class AtlasMapUIState : UIState
         _npcCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.TownNpcs);
         _deathCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.DeathPoints);
         _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
+        _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
     }
 
     private void ShowCategoryButtons()
@@ -316,6 +326,7 @@ public sealed class AtlasMapUIState : UIState
         _npcCategoryButton?.Show();
         _deathCategoryButton?.Show();
         _playerCategoryButton?.Show();
+        _pylonCategoryButton?.Show();
     }
 
     private void HideCategoryButtons()
@@ -323,6 +334,7 @@ public sealed class AtlasMapUIState : UIState
         _npcCategoryButton?.Hide();
         _deathCategoryButton?.Hide();
         _playerCategoryButton?.Hide();
+        _pylonCategoryButton?.Hide();
     }
 
     private void OpenDeathDeleteConfirmation()

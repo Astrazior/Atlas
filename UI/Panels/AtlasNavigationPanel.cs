@@ -29,6 +29,7 @@ public sealed class AtlasNavigationPanel : UIElement
     private readonly List<int> _shownNpcIds = [];
     private readonly List<AtlasPlayerPointKind> _shownPlayerPointKinds = [];
     private readonly Dictionary<AtlasPlayerPointKind, AtlasPlayerPointRow> _playerPointRows = [];
+    private readonly List<AtlasPylonInfo> _shownPylons = [];
     private bool _deathPointWasVisible;
 
     public bool Visible { get; private set; }
@@ -102,6 +103,10 @@ public sealed class AtlasNavigationPanel : UIElement
 
             case AtlasMapCategory.PlayerPoints:
                 RefreshPlayerPoints(force);
+                break;
+
+            case AtlasMapCategory.Pylons:
+                RefreshPylons(force);
                 break;
 
             default:
@@ -331,6 +336,34 @@ public sealed class AtlasNavigationPanel : UIElement
         }
     }
 
+    private void RefreshPylons(bool force)
+    {
+        SetFooterVisible(false);
+
+        var pylons = AtlasPylonResolver.Resolve();
+
+        if (!force && pylons.SequenceEqual(_shownPylons))
+        {
+            return;
+        }
+
+        _shownPylons.Clear();
+        _shownPylons.AddRange(pylons);
+        _entryList.Clear();
+        _emptyText.Remove();
+
+        if (pylons.Count == 0)
+        {
+            ShowEmpty("Mods.Atlas.UI.Pylons.Empty");
+            return;
+        }
+
+        foreach (var pylon in pylons)
+        {
+            _entryList.Add(new AtlasPylonRow(pylon));
+        }
+    }
+
     private void ShowEmpty(string localizationKey)
     {
         _emptyText.SetText(Language.GetTextValue(localizationKey));
@@ -376,6 +409,7 @@ public sealed class AtlasNavigationPanel : UIElement
             AtlasMapCategory.TownNpcs => Language.GetTextValue("Mods.Atlas.UI.TownNpcs"),
             AtlasMapCategory.DeathPoints => Language.GetTextValue("Mods.Atlas.UI.DeathPoints.Title"),
             AtlasMapCategory.PlayerPoints => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.Title"),
+            AtlasMapCategory.Pylons => Language.GetTextValue("Mods.Atlas.UI.Pylons.Title"),
             _ => string.Empty
         };
     }
@@ -386,6 +420,7 @@ public sealed class AtlasNavigationPanel : UIElement
         {
             AtlasMapCategory.DeathPoints => ItemID.Tombstone,
             AtlasMapCategory.PlayerPoints => ItemID.GPS,
+            AtlasMapCategory.Pylons => ItemID.TeleportationPylonPurity,
             _ => ItemID.Compass
         };
     }

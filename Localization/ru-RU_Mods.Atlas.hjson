@@ -40,6 +40,26 @@ UI: {
 		RowTooltip: ЛКМ: перевести карту к этой точке
 	}
 
+	Pylons: {
+		Title: Пилоны
+		Empty: В мире сейчас нет установленных пилонов.
+		Details: Координаты: {0}, {1}
+		RowTooltip: ЛКМ: перевести карту к пилону
+
+		Types: {
+			SurfacePurity: Лесной пилон
+			Jungle: Пилон джунглей
+			Hallow: Пилон святых земель
+			Underground: Пещерный пилон
+			Beach: Океанский пилон
+			Desert: Пустынный пилон
+			Snow: Снежный пилон
+			GlowingMushroom: Грибной пилон
+			Victory: Универсальный пилон
+			Modded: Модовый пилон ({0})
+		}
+	}
+
 	NpcStatus: {
 		Homeless: Дом не назначен
 		AtHome: Находится дома
