@@ -28,6 +28,18 @@ UI: {
 		ClearAll: Очистить все точки смерти
 	}
 
+	PlayerPoints: {
+		Title: Игрок
+		Empty: Личные ориентиры игрока сейчас недоступны.
+		CurrentPosition: Текущая позиция
+		WorldSpawn: Мировой спавн
+		BedSpawn: Кровать
+		ReturnPortalHome: Портал возврата: дом
+		ReturnPortalOriginal: Портал возврата: место использования
+		Details: Координаты: {0}, {1}
+		RowTooltip: ЛКМ: перевести карту к этой точке
+	}
+
 	NpcStatus: {
 		Homeless: Дом не назначен
 		AtHome: Находится дома

@@ -28,6 +28,18 @@ UI: {
 		ClearAll: Clear all death points
 	}
 
+	PlayerPoints: {
+		Title: Player
+		Empty: Player landmarks are currently unavailable.
+		CurrentPosition: Current position
+		WorldSpawn: World spawn
+		BedSpawn: Bed
+		ReturnPortalHome: Return portal: home
+		ReturnPortalOriginal: Return portal: original location
+		Details: Coordinates: {0}, {1}
+		RowTooltip: Left click: focus map on this point
+	}
+
 	NpcStatus: {
 		Homeless: No assigned home
 		AtHome: At home

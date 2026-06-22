@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Atlas.UI.Controls;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -25,6 +27,8 @@ public sealed class AtlasNavigationPanel : UIElement
     private readonly AtlasBareIconButton _clearDeathPointsButton;
     private readonly Action _requestClearDeathPoints;
     private readonly List<int> _shownNpcIds = [];
+    private readonly List<AtlasPlayerPointKind> _shownPlayerPointKinds = [];
+    private readonly Dictionary<AtlasPlayerPointKind, AtlasPlayerPointRow> _playerPointRows = [];
     private bool _deathPointWasVisible;
 
     public bool Visible { get; private set; }
@@ -86,13 +90,17 @@ public sealed class AtlasNavigationPanel : UIElement
 
     public void Refresh(bool force = false)
     {
-        if (Category == AtlasMapCategory.TownNpcs)
+        switch (Category)
         {
-            RefreshNpcRows(force);
-        }
-        else
-        {
-            RefreshDeathPoint(force);
+            case AtlasMapCategory.TownNpcs:
+                RefreshNpcRows(force);
+                break;
+            case AtlasMapCategory.DeathPoints:
+                RefreshDeathPoint(force);
+                break;
+            case AtlasMapCategory.PlayerPoints:
+                RefreshPlayerPoints(force);
+                break;
         }
     }
 
@@ -137,19 +145,15 @@ public sealed class AtlasNavigationPanel : UIElement
         var bounds = GetDimensions().ToRectangle();
         AtlasPanelRenderer.DrawBronzePanel(spriteBatch, bounds);
 
-        Main.instance.LoadItem(ItemID.Compass);
-        var headerIcon = TextureAssets.Item[ItemID.Compass].Value;
-        var iconScale = MathF.Min(30f / headerIcon.Width, 30f / headerIcon.Height);
-        spriteBatch.Draw(
-            headerIcon,
-            new Vector2(bounds.X + 29f, bounds.Y + 29f),
-            null,
-            Color.White,
-            0f,
-            headerIcon.Size() * 0.5f,
-            iconScale,
-            SpriteEffects.None,
-            0f);
+        var headerIconPosition = new Vector2(bounds.X + 29f, bounds.Y + 39f);
+        if (Category == AtlasMapCategory.PlayerPoints)
+        {
+            DrawPlayerHeadHeaderIcon(spriteBatch, headerIconPosition);
+        }
+        else
+        {
+            DrawItemHeaderIcon(spriteBatch, headerIconPosition, GetCategoryIconItemId());
+        }
 
         Utils.DrawBorderString(
             spriteBatch,
@@ -157,6 +161,33 @@ public sealed class AtlasNavigationPanel : UIElement
             new Vector2(bounds.X + 52f, bounds.Y + 19f),
             AtlasTheme.PanelTitleText,
             0.82f);
+    }
+
+    private static void DrawItemHeaderIcon(SpriteBatch spriteBatch, Vector2 position, int itemId)
+    {
+        Main.instance.LoadItem(itemId);
+        var headerIcon = TextureAssets.Item[itemId].Value;
+        var iconScale = MathF.Min(30f / headerIcon.Width, 30f / headerIcon.Height);
+        spriteBatch.Draw(
+            headerIcon,
+            position,
+            null,
+            Color.White,
+            0f,
+            headerIcon.Size() * 0.5f,
+            iconScale,
+            SpriteEffects.None,
+            0f);
+    }
+
+    private static void DrawPlayerHeadHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
+    {
+        if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, position, 1f))
+        {
+            return;
+        }
+
+        DrawItemHeaderIcon(spriteBatch, position, ItemID.GPS);
     }
 
     public void SelectCategory(AtlasMapCategory category)
@@ -225,6 +256,52 @@ public sealed class AtlasNavigationPanel : UIElement
         SetFooterVisible(true);
     }
 
+    private void RefreshPlayerPoints(bool force)
+    {
+        SetFooterVisible(false);
+
+        var points = AtlasPlayerPointResolver.Resolve();
+        var pointKinds = points
+            .Select(static point => point.Kind)
+            .ToList();
+
+        if (!force && pointKinds.SequenceEqual(_shownPlayerPointKinds))
+        {
+            UpdatePlayerPointRows(points);
+            return;
+        }
+
+        _shownPlayerPointKinds.Clear();
+        _shownPlayerPointKinds.AddRange(pointKinds);
+        _playerPointRows.Clear();
+        _entryList.Clear();
+        _emptyText.Remove();
+
+        if (points.Count == 0)
+        {
+            ShowEmpty("Mods.Atlas.UI.PlayerPoints.Empty");
+            return;
+        }
+
+        foreach (var point in points)
+        {
+            var row = new AtlasPlayerPointRow(point);
+            _playerPointRows[point.Kind] = row;
+            _entryList.Add(row);
+        }
+    }
+
+    private void UpdatePlayerPointRows(List<AtlasPlayerPointInfo> points)
+    {
+        foreach (var point in points)
+        {
+            if (_playerPointRows.TryGetValue(point.Kind, out var row))
+            {
+                row.SetInfo(point);
+            }
+        }
+    }
+
     private void ShowEmpty(string localizationKey)
     {
         _emptyText.SetText(Language.GetTextValue(localizationKey));
@@ -265,8 +342,23 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private string GetCategoryTitle()
     {
-        return Category == AtlasMapCategory.TownNpcs
-            ? Language.GetTextValue("Mods.Atlas.UI.TownNpcs")
-            : Language.GetTextValue("Mods.Atlas.UI.DeathPoints.Title");
+        return Category switch
+        {
+            AtlasMapCategory.TownNpcs => Language.GetTextValue("Mods.Atlas.UI.TownNpcs"),
+            AtlasMapCategory.DeathPoints => Language.GetTextValue("Mods.Atlas.UI.DeathPoints.Title"),
+            AtlasMapCategory.PlayerPoints => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.Title"),
+            _ => string.Empty
+        };
+    }
+
+    private int GetCategoryIconItemId()
+    {
+        return Category switch
+        {
+            AtlasMapCategory.TownNpcs => ItemID.LifeformAnalyzer,
+            AtlasMapCategory.DeathPoints => ItemID.Tombstone,
+            AtlasMapCategory.PlayerPoints => ItemID.GPS,
+            _ => ItemID.Compass
+        };
     }
 }

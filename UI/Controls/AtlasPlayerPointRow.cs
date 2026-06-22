@@ -1,0 +1,187 @@
+using System;
+using Atlas.Data.Models;
+using Atlas.UI.Controllers;
+using Atlas.UI.Rendering;
+using Atlas.UI.Styling;
+using Atlas.UI.Tooltips;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.UI;
+
+namespace Atlas.UI.Controls;
+
+public sealed class AtlasPlayerPointRow : UIElement
+{
+    private AtlasPlayerPointInfo _info;
+
+    public AtlasPlayerPointRow(AtlasPlayerPointInfo info)
+    {
+        _info = info;
+        Width.Set(0f, 1f);
+        Height.Set(54f, 0f);
+        OnLeftClick += FocusPoint;
+    }
+
+    public void SetInfo(AtlasPlayerPointInfo info)
+    {
+        _info = info;
+    }
+
+    public override void Update(GameTime gameTime)
+    {
+        base.Update(gameTime);
+        if (IsMouseHovering)
+        {
+            Main.LocalPlayer.mouseInterface = true;
+        }
+    }
+
+    public override void MouseOver(UIMouseEvent evt)
+    {
+        base.MouseOver(evt);
+        SoundEngine.PlaySound(SoundID.MenuTick);
+    }
+
+    protected override void DrawSelf(SpriteBatch spriteBatch)
+    {
+        var bounds = GetDimensions().ToRectangle();
+        AtlasPanelRenderer.DrawBronzeInset(spriteBatch, bounds, IsMouseHovering);
+
+        DrawIcon(spriteBatch, bounds);
+
+        Utils.DrawBorderString(
+            spriteBatch,
+            _info.DisplayName,
+            new Vector2(bounds.X + 53f, bounds.Y + 9f),
+            AtlasTheme.RowTitleText,
+            0.75f);
+
+        Utils.DrawBorderString(
+            spriteBatch,
+            _info.Details,
+            new Vector2(bounds.X + 53f, bounds.Y + 31f),
+            AtlasTheme.RowSecondaryText,
+            0.58f);
+
+        if (IsMouseHovering)
+        {
+            AtlasPaperTooltip.Request(
+                Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.RowTooltip"));
+        }
+    }
+
+    private void DrawIcon(SpriteBatch spriteBatch, Rectangle bounds)
+    {
+        var center = new Vector2(bounds.X + 28f, bounds.Center.Y);
+
+        switch (_info.IconKind)
+        {
+            case AtlasPlayerPointIconKind.PlayerHead:
+                DrawPlayerHeadIcon(spriteBatch, center + new Vector2(0f, 10f));
+                break;
+            case AtlasPlayerPointIconKind.SpawnPoint:
+                DrawTextureAssetOrFallback(spriteBatch, TextureAssets.SpawnPoint, center, 30f, 30f);
+                break;
+            case AtlasPlayerPointIconKind.SpawnBed:
+                DrawTextureAssetOrFallback(spriteBatch, TextureAssets.SpawnBed, center, 30f, 30f);
+                break;
+            case AtlasPlayerPointIconKind.ReturnPortalHome:
+            case AtlasPlayerPointIconKind.ReturnPortalOriginal:
+            default:
+                DrawFallbackItemIcon(spriteBatch, center);
+                break;
+        }
+    }
+
+    private void DrawPlayerHeadIcon(SpriteBatch spriteBatch, Vector2 center)
+    {
+        if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, center, 1f))
+        {
+            return;
+        }
+
+        DrawFallbackItemIcon(spriteBatch, center);
+    }
+
+    private void DrawTextureAssetOrFallback(
+        SpriteBatch spriteBatch,
+        Asset<Texture2D>? asset,
+        Vector2 center,
+        float maxWidth,
+        float maxHeight)
+    {
+        if (TryDrawTextureAsset(spriteBatch, asset, center, maxWidth, maxHeight))
+        {
+            return;
+        }
+
+        DrawFallbackItemIcon(spriteBatch, center);
+    }
+
+    private static bool TryDrawTextureAsset(
+        SpriteBatch spriteBatch,
+        Asset<Texture2D>? asset,
+        Vector2 center,
+        float maxWidth,
+        float maxHeight)
+    {
+        if (asset is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            var texture = asset.Value;
+            if (texture is null || texture.IsDisposed)
+            {
+                return false;
+            }
+
+            DrawTextureCentered(spriteBatch, texture, center, maxWidth, maxHeight);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+
+    private void DrawFallbackItemIcon(SpriteBatch spriteBatch, Vector2 center)
+    {
+        Main.instance.LoadItem(_info.FallbackItemId);
+        DrawTextureCentered(spriteBatch, TextureAssets.Item[_info.FallbackItemId].Value, center, 32f, 32f);
+    }
+
+    private static void DrawTextureCentered(
+        SpriteBatch spriteBatch,
+        Texture2D texture,
+        Vector2 center,
+        float maxWidth,
+        float maxHeight)
+    {
+        var scale = MathF.Min(maxWidth / texture.Width, maxHeight / texture.Height);
+        spriteBatch.Draw(
+            texture,
+            center,
+            null,
+            Color.White,
+            0f,
+            texture.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+    }
+
+    private void FocusPoint(UIMouseEvent evt, UIElement listeningElement)
+    {
+        AtlasMapFocusController.Focus(_info.WorldPosition);
+    }
+}

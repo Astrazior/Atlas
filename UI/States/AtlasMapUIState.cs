@@ -1,6 +1,9 @@
+using System;
 using Atlas.UI.Controls;
 using Atlas.UI.Panels;
+using Atlas.UI.Rendering;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameInput;
@@ -24,6 +27,7 @@ public sealed class AtlasMapUIState : UIState
     private AtlasNavigationPanel? _navigationPanel;
     private AtlasCategoryTabButton? _npcCategoryButton;
     private AtlasCategoryTabButton? _deathCategoryButton;
+    private AtlasCategoryTabButton? _playerCategoryButton;
     private AtlasDeathDeleteConfirmation? _deleteConfirmation;
     private int _refreshTimer;
     private bool _isMouseInteractingWithInterface;
@@ -52,6 +56,7 @@ public sealed class AtlasMapUIState : UIState
 
         Main.instance.LoadItem(ItemID.LifeformAnalyzer);
         Main.instance.LoadItem(ItemID.Tombstone);
+        Main.instance.LoadItem(ItemID.GPS);
 
         _npcCategoryButton = CreateCategoryButton(
             ItemID.LifeformAnalyzer,
@@ -63,6 +68,10 @@ public sealed class AtlasMapUIState : UIState
             "Mods.Atlas.UI.DeathPoints.Title",
             AtlasMapCategory.DeathPoints,
             PanelLeft + 107f);
+        _playerCategoryButton = CreatePlayerCategoryButton(
+            "Mods.Atlas.UI.PlayerPoints.Title",
+            AtlasMapCategory.PlayerPoints,
+            PanelLeft + 153f);
         HideCategoryButtons();
     }
 
@@ -122,7 +131,9 @@ public sealed class AtlasMapUIState : UIState
                 || _npcCategoryButton?.ContainsPoint(mousePosition) == true
                 || _npcCategoryButton?.IsMouseOverButton == true
                 || _deathCategoryButton?.ContainsPoint(mousePosition) == true
-                || _deathCategoryButton?.IsMouseOverButton == true)
+                || _deathCategoryButton?.IsMouseOverButton == true
+                || _playerCategoryButton?.ContainsPoint(mousePosition) == true
+                || _playerCategoryButton?.IsMouseOverButton == true)
             || _deleteConfirmation?.ContainsPoint(mousePosition) == true;
     }
 
@@ -202,6 +213,51 @@ public sealed class AtlasMapUIState : UIState
         return button;
     }
 
+
+    private AtlasCategoryTabButton CreatePlayerCategoryButton(
+        string localizationKey,
+        AtlasMapCategory category,
+        float left)
+    {
+        var button = new AtlasCategoryTabButton(
+            DrawPlayerCategoryIcon,
+            () => Language.GetTextValue(localizationKey),
+            () =>
+            {
+                _navigationPanel?.SelectCategory(category);
+                SyncCategoryButtons();
+            });
+        button.Left.Set(left, 0f);
+        button.Top.Set(PanelTop - 34f, 0f);
+        button.Width.Set(40f, 0f);
+        button.Height.Set(40f, 0f);
+        Append(button);
+        return button;
+    }
+
+    private static void DrawPlayerCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
+    {
+        var center = new Vector2(bounds.X + 20f, bounds.Y + 28f);
+        if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, center, 1f, iconColor.A / 255f))
+        {
+            return;
+        }
+
+        Main.instance.LoadItem(ItemID.GPS);
+        var icon = TextureAssets.Item[ItemID.GPS].Value;
+        var iconScale = MathF.Min(25f / icon.Width, 25f / icon.Height);
+        spriteBatch.Draw(
+            icon,
+            center,
+            null,
+            iconColor,
+            0f,
+            icon.Size() * 0.5f,
+            iconScale,
+            SpriteEffects.None,
+            0f);
+    }
+
     private void SyncCategoryButtons()
     {
         if (_navigationPanel is null)
@@ -211,18 +267,21 @@ public sealed class AtlasMapUIState : UIState
 
         _npcCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.TownNpcs);
         _deathCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.DeathPoints);
+        _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
     }
 
     private void ShowCategoryButtons()
     {
         _npcCategoryButton?.Show();
         _deathCategoryButton?.Show();
+        _playerCategoryButton?.Show();
     }
 
     private void HideCategoryButtons()
     {
         _npcCategoryButton?.Hide();
         _deathCategoryButton?.Hide();
+        _playerCategoryButton?.Hide();
     }
 
     private void OpenDeathDeleteConfirmation()

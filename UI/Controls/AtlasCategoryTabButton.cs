@@ -13,7 +13,8 @@ namespace Atlas.UI.Controls;
 public sealed class AtlasCategoryTabButton : UIElement
 {
     private const string TabTexturePath = "Images/UI/Creative/Infinite_Tabs_B";
-    private readonly Func<Texture2D> _icon;
+    private readonly Func<Texture2D>? _icon;
+    private readonly Action<SpriteBatch, Rectangle, Color>? _drawIcon;
     private readonly Func<string> _tooltip;
     private bool _active;
 
@@ -21,8 +22,26 @@ public sealed class AtlasCategoryTabButton : UIElement
     public bool IsMouseOverButton => Visible && ContainsPoint(Main.MouseScreen);
 
     public AtlasCategoryTabButton(Func<Texture2D> icon, Func<string> tooltip, Action onClick)
+        : this(icon, null, tooltip, onClick)
+    {
+    }
+
+    public AtlasCategoryTabButton(
+        Action<SpriteBatch, Rectangle, Color> drawIcon,
+        Func<string> tooltip,
+        Action onClick)
+        : this(null, drawIcon, tooltip, onClick)
+    {
+    }
+
+    private AtlasCategoryTabButton(
+        Func<Texture2D>? icon,
+        Action<SpriteBatch, Rectangle, Color>? drawIcon,
+        Func<string> tooltip,
+        Action onClick)
     {
         _icon = icon;
+        _drawIcon = drawIcon;
         _tooltip = tooltip;
         OnLeftClick += (_, _) =>
         {
@@ -95,23 +114,35 @@ public sealed class AtlasCategoryTabButton : UIElement
             tabFrame,
             ResolveTabColor());
 
-        var icon = _icon();
-        var iconScale = MathF.Min(25f / icon.Width, 25f / icon.Height);
-        spriteBatch.Draw(
-            icon,
-            new Vector2(bounds.X + 20f, bounds.Y + 18f),
-            null,
-            _active ? Color.White : Color.White * 0.82f,
-            0f,
-            icon.Size() * 0.5f,
-            iconScale,
-            SpriteEffects.None,
-            0f);
+        var iconColor = _active ? Color.White : Color.White * 0.82f;
+        if (_drawIcon is not null)
+        {
+            _drawIcon(spriteBatch, bounds, iconColor);
+        }
+        else if (_icon is not null)
+        {
+            DrawTextureIcon(spriteBatch, bounds, _icon(), iconColor);
+        }
 
         if (IsMouseHovering)
         {
             AtlasPaperTooltip.Request(_tooltip());
         }
+    }
+
+    private static void DrawTextureIcon(SpriteBatch spriteBatch, Rectangle bounds, Texture2D icon, Color iconColor)
+    {
+        var iconScale = MathF.Min(25f / icon.Width, 25f / icon.Height);
+        spriteBatch.Draw(
+            icon,
+            new Vector2(bounds.X + 20f, bounds.Y + 18f),
+            null,
+            iconColor,
+            0f,
+            icon.Size() * 0.5f,
+            iconScale,
+            SpriteEffects.None,
+            0f);
     }
 
     private Color ResolveTabColor()
