@@ -95,11 +95,18 @@ public sealed class AtlasNavigationPanel : UIElement
             case AtlasMapCategory.TownNpcs:
                 RefreshNpcRows(force);
                 break;
+
             case AtlasMapCategory.DeathPoints:
                 RefreshDeathPoint(force);
                 break;
+
             case AtlasMapCategory.PlayerPoints:
                 RefreshPlayerPoints(force);
+                break;
+
+            default:
+                Category = AtlasMapCategory.TownNpcs;
+                RefreshNpcRows(force);
                 break;
         }
     }
@@ -145,14 +152,19 @@ public sealed class AtlasNavigationPanel : UIElement
         var bounds = GetDimensions().ToRectangle();
         AtlasPanelRenderer.DrawBronzePanel(spriteBatch, bounds);
 
-        var headerIconPosition = new Vector2(bounds.X + 29f, bounds.Y + 39f);
-        if (Category == AtlasMapCategory.PlayerPoints)
+        var headerIconPosition = new Vector2(bounds.X + 29f, bounds.Y + 29f);
+        switch (Category)
         {
-            DrawPlayerHeadHeaderIcon(spriteBatch, headerIconPosition);
-        }
-        else
-        {
-            DrawItemHeaderIcon(spriteBatch, headerIconPosition, GetCategoryIconItemId());
+            case AtlasMapCategory.PlayerPoints:
+                DrawPlayerHeadHeaderIcon(spriteBatch, headerIconPosition);
+                break;
+            case AtlasMapCategory.TownNpcs:
+                DrawGuideHeaderIcon(spriteBatch, headerIconPosition);
+                break;
+            case AtlasMapCategory.DeathPoints:
+            default:
+                DrawItemHeaderIcon(spriteBatch, headerIconPosition, GetCategoryIconItemId());
+                break;
         }
 
         Utils.DrawBorderString(
@@ -161,6 +173,23 @@ public sealed class AtlasNavigationPanel : UIElement
             new Vector2(bounds.X + 52f, bounds.Y + 19f),
             AtlasTheme.PanelTitleText,
             0.82f);
+    }
+    
+    private static void DrawGuideHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
+    {
+        var head = TextureAssets.NpcHead[NPCHeadID.Guide].Value;
+        var scale = MathF.Min(30f / head.Width, 30f / head.Height);
+
+        spriteBatch.Draw(
+            head,
+            position,
+            null,
+            Color.White,
+            0f,
+            head.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
     }
 
     private static void DrawItemHeaderIcon(SpriteBatch spriteBatch, Vector2 position, int itemId)
@@ -355,7 +384,6 @@ public sealed class AtlasNavigationPanel : UIElement
     {
         return Category switch
         {
-            AtlasMapCategory.TownNpcs => ItemID.LifeformAnalyzer,
             AtlasMapCategory.DeathPoints => ItemID.Tombstone,
             AtlasMapCategory.PlayerPoints => ItemID.GPS,
             _ => ItemID.Compass

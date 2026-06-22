@@ -54,12 +54,11 @@ public sealed class AtlasMapUIState : UIState
         _navigationPanel.Hide();
         Append(_navigationPanel);
 
-        Main.instance.LoadItem(ItemID.LifeformAnalyzer);
+        Main.instance.LoadItem(ItemID.GoldCoin);
         Main.instance.LoadItem(ItemID.Tombstone);
         Main.instance.LoadItem(ItemID.GPS);
 
-        _npcCategoryButton = CreateCategoryButton(
-            ItemID.LifeformAnalyzer,
+        _npcCategoryButton = CreateGuideCategoryButton(
             "Mods.Atlas.UI.TownNpcs",
             AtlasMapCategory.TownNpcs,
             PanelLeft + 61f);
@@ -234,10 +233,51 @@ public sealed class AtlasMapUIState : UIState
         Append(button);
         return button;
     }
+    
+    private AtlasCategoryTabButton CreateGuideCategoryButton(
+        string localizationKey,
+        AtlasMapCategory category,
+        float left)
+    {
+        var button = new AtlasCategoryTabButton(
+            DrawGuideCategoryIcon,
+            () => Language.GetTextValue(localizationKey),
+            () =>
+            {
+                _navigationPanel?.SelectCategory(category);
+                SyncCategoryButtons();
+            });
+
+        button.Left.Set(left, 0f);
+        button.Top.Set(PanelTop - 34f, 0f);
+        button.Width.Set(40f, 0f);
+        button.Height.Set(40f, 0f);
+        Append(button);
+        return button;
+    }
+    
+    private static void DrawGuideCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
+    {
+        var head = TextureAssets.NpcHead[NPCHeadID.Guide].Value;
+        var center = new Vector2(bounds.X + 20f, bounds.Y + 18f);
+        var scale = MathF.Min(25f / head.Width, 25f / head.Height);
+
+        spriteBatch.Draw(
+            head,
+            center,
+            null,
+            iconColor,
+            0f,
+            head.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+    }
 
     private static void DrawPlayerCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
     {
-        var center = new Vector2(bounds.X + 20f, bounds.Y + 28f);
+        var center = new Vector2(bounds.X + 20f, bounds.Y + 18f);
+        
         if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, center, 1f, iconColor.A / 255f))
         {
             return;
@@ -246,6 +286,7 @@ public sealed class AtlasMapUIState : UIState
         Main.instance.LoadItem(ItemID.GPS);
         var icon = TextureAssets.Item[ItemID.GPS].Value;
         var iconScale = MathF.Min(25f / icon.Width, 25f / icon.Height);
+
         spriteBatch.Draw(
             icon,
             center,

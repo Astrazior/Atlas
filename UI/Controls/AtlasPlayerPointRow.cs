@@ -75,22 +75,40 @@ public sealed class AtlasPlayerPointRow : UIElement
                 Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.RowTooltip"));
         }
     }
+    
+    private static Rectangle GetIconSlot(Rectangle bounds)
+    {
+        return new Rectangle(
+            bounds.X + 12,
+            bounds.Y + (bounds.Height - 32) / 2,
+            32,
+            32);
+    }
+
+    private static Vector2 GetIconCenter(Rectangle bounds)
+    {
+        var slot = GetIconSlot(bounds);
+        return slot.Center.ToVector2();
+    }
 
     private void DrawIcon(SpriteBatch spriteBatch, Rectangle bounds)
     {
-        var center = new Vector2(bounds.X + 28f, bounds.Center.Y);
+        var center = GetIconCenter(bounds);
 
         switch (_info.IconKind)
         {
             case AtlasPlayerPointIconKind.PlayerHead:
-                DrawPlayerHeadIcon(spriteBatch, center + new Vector2(0f, 10f));
+                DrawPlayerHeadIcon(spriteBatch, center);
                 break;
+
             case AtlasPlayerPointIconKind.SpawnPoint:
                 DrawTextureAssetOrFallback(spriteBatch, TextureAssets.SpawnPoint, center, 30f, 30f);
                 break;
+
             case AtlasPlayerPointIconKind.SpawnBed:
                 DrawTextureAssetOrFallback(spriteBatch, TextureAssets.SpawnBed, center, 30f, 30f);
                 break;
+
             case AtlasPlayerPointIconKind.ReturnPortalHome:
             case AtlasPlayerPointIconKind.ReturnPortalOriginal:
             default:

@@ -9,7 +9,7 @@ namespace Atlas.UI.Rendering;
 internal static class AtlasPlayerHeadRenderer
 {
     private static readonly Rectangle HeadSource = new(0, 0, 40, 56);
-    private static readonly Vector2 HeadOrigin = new(20f, 28f);
+    private static readonly Vector2 HeadOrigin = new(20f, 18f);
 
     public static bool TryDraw(SpriteBatch spriteBatch, Vector2 center, float scale, float opacity = 1f)
     {
