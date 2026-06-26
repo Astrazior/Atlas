@@ -60,6 +60,36 @@ UI: {
 		}
 	}
 
+	CustomPoints: {
+		Title: Markers
+		Empty: No markers have been created yet.
+		ActiveSection: Active
+		HiddenSection: Hidden
+		DefaultName: Marker {0}
+		CreateTitle: Create marker
+		EditTitle: Edit marker
+		NameLabel: Name
+		NamePlaceholder: Marker name
+		ColorLabel: Color
+		HiddenToggle: Hide on map
+		Details: Coordinates: {0}, {1}
+		RowTooltip:
+			'''
+			Left click: focus map
+			Right click: edit
+			'''
+		Save: Save marker
+		Cancel: Close without saving
+		Delete: Delete marker
+		ConfirmDelete: Confirm marker deletion
+		CancelDelete: Cancel deletion
+		DeleteWarning:
+			'''
+			The marker will be deleted.
+			This cannot be undone.
+			'''
+	}
+
 	NpcStatus: {
 		Homeless: No assigned home
 		AtHome: At home

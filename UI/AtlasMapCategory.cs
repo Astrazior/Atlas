@@ -5,5 +5,6 @@ public enum AtlasMapCategory
     TownNpcs,
     DeathPoints,
     PlayerPoints,
-    Pylons
+    Pylons,
+    CustomPoints
 }

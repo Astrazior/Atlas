@@ -60,6 +60,36 @@ UI: {
 		}
 	}
 
+	CustomPoints: {
+		Title: Метки
+		Empty: Меток пока нет.
+		ActiveSection: Активные
+		HiddenSection: Скрытые
+		DefaultName: Метка {0}
+		CreateTitle: Создать метку
+		EditTitle: Изменить метку
+		NameLabel: Название
+		NamePlaceholder: Название метки
+		ColorLabel: Цвет
+		HiddenToggle: Скрыть на карте
+		Details: Координаты: {0}, {1}
+		RowTooltip:
+			'''
+			ЛКМ: перевести карту
+			ПКМ: изменить
+			'''
+		Save: Сохранить метку
+		Cancel: Закрыть без сохранения
+		Delete: Удалить метку
+		ConfirmDelete: Подтвердить удаление метки
+		CancelDelete: Отменить удаление
+		DeleteWarning:
+			'''
+			Метка будет удалена.
+			Действие нельзя отменить.
+			'''
+	}
+
 	NpcStatus: {
 		Homeless: Дом не назначен
 		AtHome: Находится дома

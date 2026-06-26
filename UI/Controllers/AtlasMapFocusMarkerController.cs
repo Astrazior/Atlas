@@ -40,7 +40,7 @@ public static class AtlasMapFocusMarkerController
             return;
         }
 
-        var center = WorldToFullscreenMapScreen(_worldPosition);
+        var center = AtlasFullscreenMapCoordinateConverter.WorldToScreen(_worldPosition);
         if (IsFarOutsideScreen(center))
         {
             return;
@@ -59,13 +59,6 @@ public static class AtlasMapFocusMarkerController
         DrawDiamond(spriteBatch, center, outerRadius, new Color(255, 202, 55) * (0.86f * fade));
         DrawDiamond(spriteBatch, center, innerRadius, new Color(255, 246, 190) * (0.92f * fade));
         DrawCenteredBox(spriteBatch, center, 4f, Color.White * (0.95f * fade));
-    }
-
-    private static Vector2 WorldToFullscreenMapScreen(Vector2 worldPosition)
-    {
-        var tilePosition = worldPosition / 16f;
-        var screenCenter = new Vector2(Main.screenWidth, Main.screenHeight) * 0.5f;
-        return screenCenter + (tilePosition - Main.mapFullscreenPos) * Main.mapFullscreenScale;
     }
 
     private static bool IsFarOutsideScreen(Vector2 position)

@@ -1,4 +1,6 @@
 using System;
+using Atlas.Data.Models;
+using Atlas.Systems;
 using Atlas.UI.Controls;
 using Atlas.UI.Panels;
 using Atlas.UI.Rendering;
@@ -29,7 +31,9 @@ public sealed class AtlasMapUIState : UIState
     private AtlasCategoryTabButton? _deathCategoryButton;
     private AtlasCategoryTabButton? _playerCategoryButton;
     private AtlasCategoryTabButton? _pylonCategoryButton;
+    private AtlasCategoryTabButton? _customPointCategoryButton;
     private AtlasDeathDeleteConfirmation? _deleteConfirmation;
+    private AtlasCustomPointEditor? _customPointEditor;
     private int _refreshTimer;
     private bool _isMouseInteractingWithInterface;
 
@@ -47,7 +51,7 @@ public sealed class AtlasMapUIState : UIState
         _atlasButton.Height.Set(ButtonSize, 0f);
         Append(_atlasButton);
 
-        _navigationPanel = new AtlasNavigationPanel(OpenDeathDeleteConfirmation);
+        _navigationPanel = new AtlasNavigationPanel(OpenDeathDeleteConfirmation, OpenCustomPointEditor);
         _navigationPanel.Left.Set(PanelLeft, 0f);
         _navigationPanel.Top.Set(PanelTop, 0f);
         _navigationPanel.Width.Set(PanelWidth, 0f);
@@ -78,6 +82,10 @@ public sealed class AtlasMapUIState : UIState
             "Mods.Atlas.UI.Pylons.Title",
             AtlasMapCategory.Pylons,
             PanelLeft + 199f);
+        _customPointCategoryButton = CreateCustomPointCategoryButton(
+            "Mods.Atlas.UI.CustomPoints.Title",
+            AtlasMapCategory.CustomPoints,
+            PanelLeft + 245f);
         HideCategoryButtons();
     }
 
@@ -117,6 +125,7 @@ public sealed class AtlasMapUIState : UIState
         _navigationPanel?.Hide();
         _atlasButton?.SetActive(false);
         CloseDeleteConfirmation();
+        CloseCustomPointEditor();
         HideCategoryButtons();
         _isMouseInteractingWithInterface = false;
     }
@@ -128,6 +137,11 @@ public sealed class AtlasMapUIState : UIState
 
     private bool IsCursorOverInterface()
     {
+        if (_deleteConfirmation is not null || _customPointEditor is not null)
+        {
+            return true;
+        }
+
         var mousePosition = Main.MouseScreen;
         var panelVisible = _navigationPanel?.Visible == true;
 
@@ -141,8 +155,11 @@ public sealed class AtlasMapUIState : UIState
                 || _playerCategoryButton?.ContainsPoint(mousePosition) == true
                 || _playerCategoryButton?.IsMouseOverButton == true
                 || _pylonCategoryButton?.ContainsPoint(mousePosition) == true
-                || _pylonCategoryButton?.IsMouseOverButton == true)
-            || _deleteConfirmation?.ContainsPoint(mousePosition) == true;
+                || _pylonCategoryButton?.IsMouseOverButton == true
+                || _customPointCategoryButton?.ContainsPoint(mousePosition) == true
+                || _customPointCategoryButton?.IsMouseOverButton == true)
+            || _deleteConfirmation?.ContainsPoint(mousePosition) == true
+            || _customPointEditor?.ContainsPoint(mousePosition) == true;
     }
 
     private void UpdateInterfaceInteractionState(bool mouseOverInterface)
@@ -177,6 +194,21 @@ public sealed class AtlasMapUIState : UIState
         ShowCategoryButtons();
         SyncCategoryButtons();
         OpenDeathDeleteConfirmation();
+    }
+
+    public void OpenCustomPointEditorFromMap(Vector2 worldPosition)
+    {
+        if (_navigationPanel is null || _atlasButton is null)
+        {
+            return;
+        }
+
+        _navigationPanel.Show();
+        _navigationPanel.SelectCategory(AtlasMapCategory.CustomPoints);
+        _atlasButton.SetActive(true);
+        ShowCategoryButtons();
+        SyncCategoryButtons();
+        OpenCustomPointEditor(null, worldPosition);
     }
 
     private void ToggleNpcPanel()
@@ -229,6 +261,27 @@ public sealed class AtlasMapUIState : UIState
     {
         var button = new AtlasCategoryTabButton(
             DrawPlayerCategoryIcon,
+            () => Language.GetTextValue(localizationKey),
+            () =>
+            {
+                _navigationPanel?.SelectCategory(category);
+                SyncCategoryButtons();
+            });
+        button.Left.Set(left, 0f);
+        button.Top.Set(PanelTop - 34f, 0f);
+        button.Width.Set(40f, 0f);
+        button.Height.Set(40f, 0f);
+        Append(button);
+        return button;
+    }
+
+    private AtlasCategoryTabButton CreateCustomPointCategoryButton(
+        string localizationKey,
+        AtlasMapCategory category,
+        float left)
+    {
+        var button = new AtlasCategoryTabButton(
+            DrawCustomPointCategoryIcon,
             () => Language.GetTextValue(localizationKey),
             () =>
             {
@@ -308,6 +361,27 @@ public sealed class AtlasMapUIState : UIState
             0f);
     }
 
+    private static void DrawCustomPointCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
+    {
+        var pixel = TextureAssets.MagicPixel.Value;
+        var centerX = bounds.X + 20;
+        var centerY = bounds.Y + 18;
+
+        for (var y = -11; y <= 11; y++)
+        {
+            var halfWidth = 11 - Math.Abs(y);
+            if (halfWidth <= 0)
+            {
+                continue;
+            }
+
+            spriteBatch.Draw(
+                pixel,
+                new Rectangle(centerX - halfWidth, centerY + y, halfWidth * 2 + 1, 1),
+                iconColor);
+        }
+    }
+
     private void SyncCategoryButtons()
     {
         if (_navigationPanel is null)
@@ -319,6 +393,7 @@ public sealed class AtlasMapUIState : UIState
         _deathCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.DeathPoints);
         _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
         _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
+        _customPointCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.CustomPoints);
     }
 
     private void ShowCategoryButtons()
@@ -327,6 +402,7 @@ public sealed class AtlasMapUIState : UIState
         _deathCategoryButton?.Show();
         _playerCategoryButton?.Show();
         _pylonCategoryButton?.Show();
+        _customPointCategoryButton?.Show();
     }
 
     private void HideCategoryButtons()
@@ -335,6 +411,7 @@ public sealed class AtlasMapUIState : UIState
         _deathCategoryButton?.Hide();
         _playerCategoryButton?.Hide();
         _pylonCategoryButton?.Hide();
+        _customPointCategoryButton?.Hide();
     }
 
     private void OpenDeathDeleteConfirmation()
@@ -358,5 +435,30 @@ public sealed class AtlasMapUIState : UIState
     {
         _deleteConfirmation?.Remove();
         _deleteConfirmation = null;
+    }
+
+    private void OpenCustomPointEditor(AtlasCustomPointInfo? point)
+    {
+        OpenCustomPointEditor(point, point?.WorldPosition ?? Vector2.Zero);
+    }
+
+    private void OpenCustomPointEditor(AtlasCustomPointInfo? point, Vector2 worldPosition)
+    {
+        CloseCustomPointEditor();
+        _customPointEditor = new AtlasCustomPointEditor(
+            point,
+            worldPosition,
+            Language.GetTextValue(
+                "Mods.Atlas.UI.CustomPoints.DefaultName",
+                AtlasCustomPointSystem.GetNextPointNumber()),
+            CloseCustomPointEditor,
+            () => _navigationPanel?.Refresh(force: true));
+        Append(_customPointEditor);
+    }
+
+    private void CloseCustomPointEditor()
+    {
+        _customPointEditor?.Remove();
+        _customPointEditor = null;
     }
 }

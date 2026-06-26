@@ -14,8 +14,10 @@ public sealed class AtlasMapUISystem : ModSystem
     private UserInterface? _mapInterface;
     private AtlasMapUIState? _mapState;
     private bool _deleteDeathPointRequested;
+    private bool _createCustomPointRequested;
     private bool _wasRightMouseDown;
     private bool _isInterfaceInteractionActive;
+    private Vector2 _customPointWorldPosition;
 
     public override void Load()
     {
@@ -74,7 +76,13 @@ public sealed class AtlasMapUISystem : ModSystem
             _deleteDeathPointRequested = false;
             _mapState?.OpenDeathDeleteConfirmationFromMap();
         }
-        
+        else if (_createCustomPointRequested)
+        {
+            _createCustomPointRequested = false;
+            _mapState?.OpenCustomPointEditorFromMap(_customPointWorldPosition);
+        }
+
+        AtlasCustomPointMapRenderer.Draw(Main.spriteBatch);
         AtlasMapFocusMarkerController.Draw(Main.spriteBatch);
         _mapInterface?.Draw(Main.spriteBatch, new GameTime());
         AtlasNpcTooltip.DrawPending(Main.spriteBatch);
@@ -97,10 +105,14 @@ public sealed class AtlasMapUISystem : ModSystem
 
         var blockMapInput = mouseOverInterface || _isInterfaceInteractionActive;
         var rightMouseDown = Main.mouseRight;
+        var rightMousePressed = rightMouseDown && !_wasRightMouseDown;
         _deleteDeathPointRequested = !blockMapInput
             && AtlasNativeDeathMarkerHoverResolver.IsHovered()
-            && rightMouseDown
-            && !_wasRightMouseDown;
+            && rightMousePressed;
+        _createCustomPointRequested = !blockMapInput
+            && !_deleteDeathPointRequested
+            && rightMousePressed
+            && AtlasFullscreenMapCoordinateConverter.TryScreenToWorld(Main.MouseScreen, out _customPointWorldPosition);
         _wasRightMouseDown = rightMouseDown;
 
         if (!blockMapInput)
