@@ -74,9 +74,7 @@ public sealed class AtlasMapUISystem : ModSystem
             _deleteDeathPointRequested = false;
             _mapState?.OpenDeathDeleteConfirmationFromMap();
         }
-
-        // Новый marker-controller не использует старый AtlasMapPulseController,
-        // чтобы старый radial/ring-код не мог продолжать рисовать лучи.
+        
         AtlasMapFocusMarkerController.Draw(Main.spriteBatch);
         _mapInterface?.Draw(Main.spriteBatch, new GameTime());
         AtlasNpcTooltip.DrawPending(Main.spriteBatch);
