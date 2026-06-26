@@ -236,23 +236,11 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private static void DrawCustomPointHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
     {
-        var pixel = TextureAssets.MagicPixel.Value;
-        var centerX = (int)position.X;
-        var centerY = (int)position.Y;
-
-        for (var y = -14; y <= 14; y++)
-        {
-            var halfWidth = 14 - Math.Abs(y);
-            if (halfWidth <= 0)
-            {
-                continue;
-            }
-
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(centerX - halfWidth, centerY + y, halfWidth * 2 + 1, 1),
-                new Color(255, 202, 55));
-        }
+        AtlasCustomMarkerIconRenderer.Draw(
+            spriteBatch,
+            AtlasCustomMarkerIconCatalog.DefaultIconKey,
+            position,
+            34f);
     }
 
     public void SelectCategory(AtlasMapCategory category)

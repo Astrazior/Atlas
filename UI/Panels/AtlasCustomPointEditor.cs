@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Atlas.Systems;
 using Atlas.UI.Controls;
 using Atlas.UI.Rendering;
@@ -42,6 +43,7 @@ public sealed class AtlasCustomPointEditor : UIElement
     private readonly string _defaultName;
     private readonly int? _pointId;
     private readonly Vector2 _worldPosition;
+    private string _selectedIconKey;
     private Color _selectedColor;
     private bool _confirmDelete;
 
@@ -54,13 +56,14 @@ public sealed class AtlasCustomPointEditor : UIElement
     {
         _pointId = point?.Id;
         _worldPosition = point?.WorldPosition ?? worldPosition;
+        _selectedIconKey = point?.IconKey ?? AtlasCustomMarkerIconCatalog.DefaultIconKey;
         _selectedColor = point?.Color ?? Palette[0];
         _defaultName = defaultName;
         _close = close;
         _changed = changed;
 
         Width.Set(330f, 0f);
-        Height.Set(point is null ? 252f : 292f, 0f);
+        Height.Set(point is null ? 404f : 444f, 0f);
         HAlign = 0.5f;
         VAlign = 0.5f;
 
@@ -74,11 +77,26 @@ public sealed class AtlasCustomPointEditor : UIElement
         Append(_nameInput);
         _editControls.Add(_nameInput);
 
+        for (var i = 0; i < AtlasCustomMarkerIconCatalog.Icons.Length; i++)
+        {
+            var icon = AtlasCustomMarkerIconCatalog.Icons[i];
+            var iconButton = new AtlasMarkerIconButton(
+                icon.Key,
+                () => _selectedIconKey,
+                key => _selectedIconKey = key);
+            iconButton.Left.Set(22f + i % 7 * 40f, 0f);
+            iconButton.Top.Set(141f + i / 7 * 38f, 0f);
+            iconButton.Width.Set(32f, 0f);
+            iconButton.Height.Set(32f, 0f);
+            Append(iconButton);
+            _editControls.Add(iconButton);
+        }
+
         for (var i = 0; i < Palette.Length; i++)
         {
             var swatch = new AtlasColorSwatchButton(Palette[i], () => _selectedColor, color => _selectedColor = color);
             swatch.Left.Set(22f + i % 4 * 38f, 0f);
-            swatch.Top.Set(142f + i / 4 * 34f, 0f);
+            swatch.Top.Set(294f + i / 4 * 34f, 0f);
             swatch.Width.Set(30f, 0f);
             swatch.Height.Set(30f, 0f);
             Append(swatch);
@@ -89,7 +107,7 @@ public sealed class AtlasCustomPointEditor : UIElement
             point?.Hidden ?? false,
             () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.HiddenToggle"));
         _hiddenToggle.Left.Set(184f, 0f);
-        _hiddenToggle.Top.Set(143f, 0f);
+        _hiddenToggle.Top.Set(295f, 0f);
         _hiddenToggle.Width.Set(120f, 0f);
         _hiddenToggle.Height.Set(30f, 0f);
         Append(_hiddenToggle);
@@ -182,6 +200,13 @@ public sealed class AtlasCustomPointEditor : UIElement
         DrawText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ColorLabel"),
+            new Vector2(bounds.X + 24f, bounds.Y + 273f),
+            AtlasTheme.InkDialogText,
+            0.58f);
+
+        DrawText(
+            spriteBatch,
+            Language.GetTextValue("Mods.Atlas.UI.CustomPoints.IconLabel"),
             new Vector2(bounds.X + 24f, bounds.Y + 121f),
             AtlasTheme.InkDialogText,
             0.58f);
@@ -190,7 +215,7 @@ public sealed class AtlasCustomPointEditor : UIElement
         DrawText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Details", tile.X, tile.Y),
-            new Vector2(bounds.X + 24f, bounds.Y + 209f),
+            new Vector2(bounds.X + 24f, bounds.Y + 361f),
             AtlasTheme.InkDialogText,
             0.58f);
     }
@@ -208,6 +233,7 @@ public sealed class AtlasCustomPointEditor : UIElement
                 _pointId.Value,
                 ResolveName(),
                 _selectedColor,
+                _selectedIconKey,
                 _hiddenToggle.Value);
         }
         else
@@ -216,6 +242,7 @@ public sealed class AtlasCustomPointEditor : UIElement
                 ResolveName(),
                 _worldPosition,
                 _selectedColor,
+                _selectedIconKey,
                 _hiddenToggle.Value);
         }
 

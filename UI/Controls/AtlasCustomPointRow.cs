@@ -50,7 +50,11 @@ public sealed class AtlasCustomPointRow : UIElement
     {
         var bounds = GetDimensions().ToRectangle();
         AtlasPanelRenderer.DrawBronzeInset(spriteBatch, bounds, IsMouseHovering);
-        DrawMarker(spriteBatch, new Vector2(bounds.X + 28f, bounds.Center.Y), _info.Color);
+        AtlasCustomMarkerIconRenderer.Draw(
+            spriteBatch,
+            _info.IconKey,
+            new Vector2(bounds.X + 28f, bounds.Center.Y),
+            38f);
 
         DrawText(
             spriteBatch,
@@ -70,35 +74,6 @@ public sealed class AtlasCustomPointRow : UIElement
         if (IsMouseHovering)
         {
             AtlasPaperTooltip.Request(Language.GetTextValue("Mods.Atlas.UI.CustomPoints.RowTooltip"));
-        }
-    }
-
-    private static void DrawMarker(SpriteBatch spriteBatch, Vector2 center, Color color)
-    {
-        var pixel = TextureAssets.MagicPixel.Value;
-        var centerX = (int)center.X;
-        var centerY = (int)center.Y;
-
-        for (var y = -13; y <= 13; y++)
-        {
-            var halfWidth = 13 - Math.Abs(y);
-            if (halfWidth <= 0)
-            {
-                continue;
-            }
-
-            spriteBatch.Draw(pixel, new Rectangle(centerX - halfWidth, centerY + y, halfWidth * 2 + 1, 1), Color.Black * 0.58f);
-        }
-
-        for (var y = -10; y <= 10; y++)
-        {
-            var halfWidth = 10 - Math.Abs(y);
-            if (halfWidth <= 0)
-            {
-                continue;
-            }
-
-            spriteBatch.Draw(pixel, new Rectangle(centerX - halfWidth, centerY + y, halfWidth * 2 + 1, 1), color);
         }
     }
 

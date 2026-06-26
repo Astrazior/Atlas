@@ -1,8 +1,8 @@
 using Atlas.Data.Resolvers;
+using Atlas.UI.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.GameContent;
 
 namespace Atlas.UI.Controllers;
 
@@ -25,7 +25,7 @@ public static class AtlasCustomPointMapRenderer
                 continue;
             }
 
-            DrawMarker(spriteBatch, center, point.Color);
+            AtlasCustomMarkerIconRenderer.Draw(spriteBatch, point.IconKey, center, 28f);
         }
     }
 
@@ -37,31 +37,4 @@ public static class AtlasCustomPointMapRenderer
             || position.Y > Main.screenHeight + MaxOffscreenPadding;
     }
 
-    private static void DrawMarker(SpriteBatch spriteBatch, Vector2 center, Color color)
-    {
-        DrawDiamond(spriteBatch, center, 9, Color.Black * 0.68f);
-        DrawDiamond(spriteBatch, center, 7, color * 0.95f);
-        DrawDiamond(spriteBatch, center, 3, Color.White * 0.75f);
-    }
-
-    private static void DrawDiamond(SpriteBatch spriteBatch, Vector2 center, int radius, Color color)
-    {
-        var pixel = TextureAssets.MagicPixel.Value;
-        var centerX = (int)center.X;
-        var centerY = (int)center.Y;
-
-        for (var y = -radius; y <= radius; y++)
-        {
-            var halfWidth = radius - System.Math.Abs(y);
-            if (halfWidth <= 0)
-            {
-                continue;
-            }
-
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(centerX - halfWidth, centerY + y, halfWidth * 2 + 1, 1),
-                color);
-        }
-    }
 }

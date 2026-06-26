@@ -1,5 +1,6 @@
 using System;
 using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Atlas.Systems;
 using Atlas.UI.Controls;
 using Atlas.UI.Panels;
@@ -363,23 +364,12 @@ public sealed class AtlasMapUIState : UIState
 
     private static void DrawCustomPointCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
     {
-        var pixel = TextureAssets.MagicPixel.Value;
-        var centerX = bounds.X + 20;
-        var centerY = bounds.Y + 18;
-
-        for (var y = -11; y <= 11; y++)
-        {
-            var halfWidth = 11 - Math.Abs(y);
-            if (halfWidth <= 0)
-            {
-                continue;
-            }
-
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(centerX - halfWidth, centerY + y, halfWidth * 2 + 1, 1),
-                iconColor);
-        }
+        AtlasCustomMarkerIconRenderer.Draw(
+            spriteBatch,
+            AtlasCustomMarkerIconCatalog.DefaultIconKey,
+            new Vector2(bounds.X + 20f, bounds.Y + 18f),
+            30f,
+            iconColor.A / 255f);
     }
 
     private void SyncCategoryButtons()

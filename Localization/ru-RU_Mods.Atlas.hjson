@@ -70,6 +70,7 @@ UI: {
 		EditTitle: Изменить метку
 		NameLabel: Название
 		NamePlaceholder: Название метки
+		IconLabel: Иконка
 		ColorLabel: Цвет
 		HiddenToggle: Скрыть на карте
 		Details: Координаты: {0}, {1}

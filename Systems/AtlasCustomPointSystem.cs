@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -88,6 +89,7 @@ public sealed class AtlasCustomPointSystem : ModSystem
         string name,
         Vector2 worldPosition,
         Color color,
+        string iconKey,
         bool hidden)
     {
         var point = new AtlasCustomPointInfo(
@@ -95,6 +97,7 @@ public sealed class AtlasCustomPointSystem : ModSystem
             NormalizeName(name),
             worldPosition,
             color,
+            AtlasCustomMarkerIconCatalog.NormalizeKey(iconKey),
             hidden,
             _nextOrder++,
             Main.LocalPlayer?.name ?? string.Empty);
@@ -108,6 +111,7 @@ public sealed class AtlasCustomPointSystem : ModSystem
         int id,
         string name,
         Color color,
+        string iconKey,
         bool hidden)
     {
         var index = Points.FindIndex(point => point.Id == id);
@@ -121,6 +125,7 @@ public sealed class AtlasCustomPointSystem : ModSystem
         {
             Name = NormalizeName(name),
             Color = color,
+            IconKey = AtlasCustomMarkerIconCatalog.NormalizeKey(iconKey),
             Hidden = hidden
         };
         Version++;
@@ -158,6 +163,7 @@ public sealed class AtlasCustomPointSystem : ModSystem
             ["g"] = point.Color.G,
             ["b"] = point.Color.B,
             ["a"] = point.Color.A,
+            ["iconKey"] = point.IconKey,
             ["hidden"] = point.Hidden,
             ["order"] = point.Order,
             ["ownerName"] = point.OwnerName
@@ -191,6 +197,7 @@ public sealed class AtlasCustomPointSystem : ModSystem
             name,
             new Vector2(x, y),
             color,
+            AtlasCustomMarkerIconCatalog.NormalizeKey(tag.GetString("iconKey")),
             tag.GetBool("hidden"),
             tag.GetInt("order"),
             tag.GetString("ownerName"));
