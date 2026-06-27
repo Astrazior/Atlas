@@ -181,14 +181,14 @@ public sealed class AtlasCustomPointEditor : UIElement
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.NameLabel"),
             new Vector2(bounds.X + ContentLeft, bounds.Y + 49f + LabelTopOffset),
             AtlasTheme.InkDialogText,
-            0.58f);
+            0.68f);
 
         DrawText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.IconLabel"),
             new Vector2(bounds.X + ContentLeft, bounds.Y + 121f + LabelTopOffset),
             AtlasTheme.InkDialogText,
-            0.58f);
+            0.68f);
     }
 
     private void Save()

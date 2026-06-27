@@ -8,11 +8,9 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.UI;
-using Terraria.UI.Chat;
 
 namespace Atlas.UI.Controls;
 
@@ -98,16 +96,11 @@ public sealed class AtlasCustomPointRow : UIElement
         Color color,
         float scale)
     {
-        ChatManager.DrawColorCodedString(
+        Utils.DrawBorderString(
             spriteBatch,
-            FontAssets.MouseText.Value,
             text,
             position,
             color,
-            0f,
-            Vector2.Zero,
-            new Vector2(scale),
-            -1f,
-            true);
+            scale);
     }
 }

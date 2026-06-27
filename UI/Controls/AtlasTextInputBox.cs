@@ -9,7 +9,6 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.UI;
-using Terraria.UI.Chat;
 
 namespace Atlas.UI.Controls;
 
@@ -98,17 +97,12 @@ public sealed class AtlasTextInputBox : UIElement
         var scale = 0.72f;
         text = TrimToWidth(font, text, scale, bounds.Width - TextLeftPadding - TextRightPadding);
 
-        ChatManager.DrawColorCodedString(
+        Utils.DrawBorderString(
             spriteBatch,
-            font,
             text,
             new Vector2(bounds.X + TextLeftPadding, bounds.Y + TextTopPadding),
             color,
-            0f,
-            Vector2.Zero,
-            new Vector2(scale),
-            -1f,
-            true);
+            scale);
     }
 
     private bool Focused
