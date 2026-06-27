@@ -23,13 +23,13 @@ public sealed class AtlasNavigationPanel : UIElement
 {
     private const float ContentLeft = 26f;
     private const float HeaderIconLeft = 44f;
-    private const float HeaderIconTop = 41f;
-    private const float HeaderTextLeft = 77f;
-    private const float HeaderTextTop = 32f;
-    private const float ListTop = 66f;
+    private const float HeaderIconTop = 53f;
+    private const float HeaderTextLeft = 68f;
+    private const float HeaderTextTop = 44f;
+    private const float ListTop = 78f;
     private const float ListRightInset = 34f;
     private const float ScrollbarRightInset = 9f;
-    private const float EmptyTextTop = 113f;
+    private const float EmptyTextTop = 125f;
     private const float ListBottomInset = 78f;
     private const float ListBottomInsetWithFooter = 120f;
 
