@@ -498,7 +498,7 @@ public sealed class AtlasMapUIState : UIState
         _deleteConfirmation = new AtlasDeathDeleteConfirmation(
             () =>
             {
-                _navigationPanel.ClearAllDeathPoints();
+                _navigationPanel.DeleteDeathPoint();
                 CloseDeleteConfirmation();
             },
             CloseDeleteConfirmation);

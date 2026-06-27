@@ -24,15 +24,14 @@ UI: {
 		MinutesAgo: "{0} min ago"
 		HoursAgo: "{0} h ago"
 		DaysAgo: "{0} d ago"
-		DeleteTitle: Delete death points?
+		DeleteTitle: Delete death point?
 		DeleteWarning:
 			'''
-			The points will be removed from the map.
+			The point will be removed from the map.
 			The action cannot be undone.
 			'''
 		ConfirmDelete: Delete the recorded death point permanently
 		CancelDelete: Keep the point and close this confirmation
-		ClearAll: Clear all death points
 	}
 
 	PlayerPoints: {

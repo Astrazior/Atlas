@@ -33,13 +33,11 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float ScrollbarRightInset = 32f;
     private const float EmptyTextTop = 125f;
     private const float ListBottomInset = 104f;
-    private const float ListBottomInsetWithFooter = 132f;
 
     private readonly UIList _entryList;
     private readonly UIScrollbar _scrollbar;
     private readonly UIText _emptyText;
-    private readonly AtlasBareIconButton _clearDeathPointsButton;
-    private readonly Action _requestClearDeathPoints;
+    private readonly Action _requestDeleteDeathPoint;
     private readonly Action<AtlasCustomPointInfo> _requestEditCustomPoint;
     private readonly List<int> _shownNpcIds = [];
     private readonly List<AtlasPlayerPointKind> _shownPlayerPointKinds = [];
@@ -51,9 +49,9 @@ public sealed class AtlasNavigationPanel : UIElement
     public bool Visible { get; private set; }
     public AtlasMapCategory Category { get; private set; } = AtlasMapCategory.TownNpcs;
 
-    public AtlasNavigationPanel(Action requestClearDeathPoints, Action<AtlasCustomPointInfo> requestEditCustomPoint)
+    public AtlasNavigationPanel(Action requestDeleteDeathPoint, Action<AtlasCustomPointInfo> requestEditCustomPoint)
     {
-        _requestClearDeathPoints = requestClearDeathPoints;
+        _requestDeleteDeathPoint = requestDeleteDeathPoint;
         _requestEditCustomPoint = requestEditCustomPoint;
         SetPadding(14f);
 
@@ -64,14 +62,14 @@ public sealed class AtlasNavigationPanel : UIElement
         _entryList.Left.Set(ContentLeft, 0f);
         _entryList.Top.Set(ListTop, 0f);
         _entryList.Width.Set(-(ContentLeft + ListRightInset), 1f);
-        _entryList.Height.Set(-ListBottomInsetWithFooter, 1f);
+        _entryList.Height.Set(-ListBottomInset, 1f);
         Append(_entryList);
 
         _scrollbar = new AtlasScrollbar();
         _scrollbar.Left.Set(-ScrollbarRightInset, 1f);
         _scrollbar.Top.Set(ListTop, 0f);
         _scrollbar.Width.Set(20f, 0f);
-        _scrollbar.Height.Set(-ListBottomInsetWithFooter, 1f);
+        _scrollbar.Height.Set(-ListBottomInset, 1f);
         Append(_scrollbar);
         _entryList.SetScrollbar(_scrollbar);
 
@@ -81,18 +79,6 @@ public sealed class AtlasNavigationPanel : UIElement
             HAlign = 0.5f
         };
         _emptyText.Top.Set(EmptyTextTop, 0f);
-
-        Main.instance.LoadItem(ItemID.TrashCan);
-        _clearDeathPointsButton = new AtlasBareIconButton(
-            () => TextureAssets.Item[ItemID.TrashCan].Value,
-            () => Language.GetTextValue("Mods.Atlas.UI.DeathPoints.ClearAll"),
-            _requestClearDeathPoints)
-        {
-            HAlign = 0.5f
-        };
-        _clearDeathPointsButton.Top.Set(-45f, 1f);
-        _clearDeathPointsButton.Width.Set(34f, 0f);
-        _clearDeathPointsButton.Height.Set(34f, 0f);
 
         Refresh(force: true);
     }
@@ -105,7 +91,6 @@ public sealed class AtlasNavigationPanel : UIElement
     public void Hide()
     {
         Visible = false;
-        _clearDeathPointsButton.Remove();
     }
 
     public void Refresh(bool force = false)
@@ -298,8 +283,6 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void RefreshNpcRows(bool force)
     {
-        SetFooterVisible(false);
-
         var npcIds = Main.npc
             .Where(static npc => npc is { active: true, isLikeATownNPC: true })
             .OrderBy(static npc => npc.FullName, StringComparer.CurrentCultureIgnoreCase)
@@ -330,7 +313,6 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void RefreshFavorites()
     {
-        SetFooterVisible(false);
         _entryList.Clear();
         _emptyText.Remove();
 
@@ -390,7 +372,7 @@ public sealed class AtlasNavigationPanel : UIElement
             case AtlasFavoriteTargetKind.DeathPoint:
                 if (Main.LocalPlayer.showLastDeath)
                 {
-                    _entryList.Add(new AtlasDeathPointRow(_requestClearDeathPoints));
+                    _entryList.Add(new AtlasDeathPointRow(_requestDeleteDeathPoint));
                     return true;
                 }
 
@@ -513,19 +495,15 @@ public sealed class AtlasNavigationPanel : UIElement
 
         if (!visible)
         {
-            SetFooterVisible(false);
             ShowEmpty("Mods.Atlas.UI.DeathPoints.Empty");
             return;
         }
 
-        _entryList.Add(new AtlasDeathPointRow(_requestClearDeathPoints));
-        SetFooterVisible(true);
+        _entryList.Add(new AtlasDeathPointRow(_requestDeleteDeathPoint));
     }
 
     private void RefreshPlayerPoints(bool force)
     {
-        SetFooterVisible(false);
-
         var points = AtlasPlayerPointResolver.Resolve();
         var pointKinds = points
             .Select(static point => point.Kind)
@@ -570,8 +548,6 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void RefreshPylons(bool force)
     {
-        SetFooterVisible(false);
-
         var pylons = AtlasPylonResolver.Resolve();
 
         if (!force && pylons.SequenceEqual(_shownPylons))
@@ -598,7 +574,6 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void RefreshCustomPoints(bool force)
     {
-        SetFooterVisible(false);
         var version = Systems.AtlasCustomPointSystem.Version;
         if (!force && version == _shownCustomPointsVersion)
         {
@@ -651,33 +626,14 @@ public sealed class AtlasNavigationPanel : UIElement
         }
     }
 
-    public void ClearAllDeathPoints()
+    public void DeleteDeathPoint()
     {
         var player = Main.LocalPlayer;
         player.showLastDeath = false;
         player.lastDeathPostion = Vector2.Zero;
         player.lastDeathTime = default;
         SoundEngine.PlaySound(SoundID.Grab);
-
         RefreshDeathPoint(force: true);
-    }
-
-    private void SetFooterVisible(bool visible)
-    {
-        var listBottomOffset = visible ? -ListBottomInsetWithFooter : -ListBottomInset;
-        _entryList.Height.Set(listBottomOffset, 1f);
-        _scrollbar.Height.Set(listBottomOffset, 1f);
-
-        if (!visible)
-        {
-            _clearDeathPointsButton.Remove();
-            return;
-        }
-
-        if (_clearDeathPointsButton.Parent is null)
-        {
-            Append(_clearDeathPointsButton);
-        }
     }
 
     private string GetCategoryTitle()
