@@ -33,6 +33,7 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float SoloSaveButtonLeft = -ButtonSize * 0.5f;
     private const float PairedSaveButtonLeft = -57f;
     private const float PairedDeleteButtonLeft = 13f;
+    private const float ConfirmDeleteButtonTop = (PanelHeight - ButtonSize) * 0.5f;
 
     private readonly AtlasTextInputBox _nameInput;
     private readonly AtlasToggleBox _hiddenToggle;
@@ -226,6 +227,9 @@ public sealed class AtlasCustomPointEditor : UIElement
         {
             _confirmDelete = false;
             SetEditControlsVisible(true);
+            _deleteButton?.Left.Set(PairedDeleteButtonLeft, 0.5f);
+            _deleteButton?.Top.Set(ActionButtonTop, 0f);
+            _deleteButton?.Recalculate();
             if (_saveButton.Parent is null)
             {
                 Append(_saveButton);
@@ -249,6 +253,9 @@ public sealed class AtlasCustomPointEditor : UIElement
             _confirmDelete = true;
             SetEditControlsVisible(false);
             _saveButton.Remove();
+            _deleteButton?.Left.Set(SoloSaveButtonLeft, 0.5f);
+            _deleteButton?.Top.Set(ConfirmDeleteButtonTop, 0f);
+            _deleteButton?.Recalculate();
             SoundEngine.PlaySound(SoundID.MenuOpen);
             return;
         }
