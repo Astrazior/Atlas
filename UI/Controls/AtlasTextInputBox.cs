@@ -16,6 +16,10 @@ namespace Atlas.UI.Controls;
 public sealed class AtlasTextInputBox : UIElement
 {
     private const int MaxLength = 40;
+    private const float TextLeftPadding = 18f;
+    private const float TextTopPadding = 10f;
+    private const float TextRightPadding = 18f;
+
     private readonly Func<string> _placeholder;
     private bool _focused;
     private int _textBlinkerCount;
@@ -52,7 +56,7 @@ public sealed class AtlasTextInputBox : UIElement
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         var bounds = GetDimensions().ToRectangle();
-        AtlasPanelRenderer.DrawBronzeInset(spriteBatch, bounds, _focused || IsMouseHovering);
+        AtlasPanelRenderer.DrawNameInput(spriteBatch, bounds);
 
         if (_focused)
         {
@@ -92,13 +96,13 @@ public sealed class AtlasTextInputBox : UIElement
         var color = Text.Length == 0 && !_focused ? AtlasTheme.RowSecondaryText : AtlasTheme.RowTitleText;
         var font = FontAssets.MouseText.Value;
         var scale = 0.72f;
-        text = TrimToWidth(font, text, scale, bounds.Width - 18f);
+        text = TrimToWidth(font, text, scale, bounds.Width - TextLeftPadding - TextRightPadding);
 
         ChatManager.DrawColorCodedString(
             spriteBatch,
             font,
             text,
-            new Vector2(bounds.X + 9f, bounds.Y + 7f),
+            new Vector2(bounds.X + TextLeftPadding, bounds.Y + TextTopPadding),
             color,
             0f,
             Vector2.Zero,

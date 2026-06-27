@@ -88,7 +88,6 @@ public sealed class AtlasCustomPointSystem : ModSystem
     public static AtlasCustomPointInfo AddPoint(
         string name,
         Vector2 worldPosition,
-        Color color,
         string iconKey,
         bool hidden)
     {
@@ -96,7 +95,6 @@ public sealed class AtlasCustomPointSystem : ModSystem
             _nextId++,
             NormalizeName(name),
             worldPosition,
-            color,
             AtlasCustomMarkerIconCatalog.NormalizeKey(iconKey),
             hidden,
             _nextOrder++,
@@ -110,7 +108,6 @@ public sealed class AtlasCustomPointSystem : ModSystem
     public static bool UpdatePoint(
         int id,
         string name,
-        Color color,
         string iconKey,
         bool hidden)
     {
@@ -124,7 +121,6 @@ public sealed class AtlasCustomPointSystem : ModSystem
         Points[index] = point with
         {
             Name = NormalizeName(name),
-            Color = color,
             IconKey = AtlasCustomMarkerIconCatalog.NormalizeKey(iconKey),
             Hidden = hidden
         };
@@ -159,10 +155,6 @@ public sealed class AtlasCustomPointSystem : ModSystem
             ["name"] = point.Name,
             ["x"] = point.WorldPosition.X,
             ["y"] = point.WorldPosition.Y,
-            ["r"] = point.Color.R,
-            ["g"] = point.Color.G,
-            ["b"] = point.Color.B,
-            ["a"] = point.Color.A,
             ["iconKey"] = point.IconKey,
             ["hidden"] = point.Hidden,
             ["order"] = point.Order,
@@ -186,17 +178,10 @@ public sealed class AtlasCustomPointSystem : ModSystem
             name = "Marker";
         }
 
-        var color = new Color(
-            ClampColor(tag.GetInt("r")),
-            ClampColor(tag.GetInt("g")),
-            ClampColor(tag.GetInt("b")),
-            ClampColor(tag.GetInt("a"), 255));
-
         return new AtlasCustomPointInfo(
             id,
             name,
             new Vector2(x, y),
-            color,
             AtlasCustomMarkerIconCatalog.NormalizeKey(tag.GetString("iconKey")),
             tag.GetBool("hidden"),
             tag.GetInt("order"),
@@ -213,13 +198,4 @@ public sealed class AtlasCustomPointSystem : ModSystem
             && y < Main.maxTilesY * 16f;
     }
 
-    private static int ClampColor(int value, int fallback = 0)
-    {
-        if (value == 0 && fallback > 0)
-        {
-            return fallback;
-        }
-
-        return Math.Clamp(value, 0, 255);
-    }
 }

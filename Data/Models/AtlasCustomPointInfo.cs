@@ -6,7 +6,6 @@ public sealed record AtlasCustomPointInfo(
     int Id,
     string Name,
     Vector2 WorldPosition,
-    Color Color,
     string IconKey,
     bool Hidden,
     int Order,

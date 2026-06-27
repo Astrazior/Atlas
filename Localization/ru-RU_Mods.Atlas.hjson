@@ -71,7 +71,6 @@ UI: {
 		NameLabel: Название
 		NamePlaceholder: Название метки
 		IconLabel: Иконка
-		ColorLabel: Цвет
 		HiddenToggle: Скрыть на карте
 		Details: Координаты: {0}, {1}
 		RowTooltip:

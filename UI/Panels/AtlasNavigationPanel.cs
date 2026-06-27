@@ -21,6 +21,18 @@ namespace Atlas.UI.Panels;
 
 public sealed class AtlasNavigationPanel : UIElement
 {
+    private const float ContentLeft = 26f;
+    private const float HeaderIconLeft = 36f;
+    private const float HeaderIconTop = 33f;
+    private const float HeaderTextLeft = 67f;
+    private const float HeaderTextTop = 24f;
+    private const float ListTop = 66f;
+    private const float ListRightInset = 34f;
+    private const float ScrollbarRightInset = 9f;
+    private const float EmptyTextTop = 113f;
+    private const float ListBottomInset = 78f;
+    private const float ListBottomInsetWithFooter = 120f;
+
     private readonly UIList _entryList;
     private readonly UIScrollbar _scrollbar;
     private readonly UIText _emptyText;
@@ -47,15 +59,16 @@ public sealed class AtlasNavigationPanel : UIElement
         {
             ListPadding = 7f
         };
-        _entryList.Top.Set(58f, 0f);
-        _entryList.Width.Set(-22f, 1f);
-        _entryList.Height.Set(-112f, 1f);
+        _entryList.Left.Set(ContentLeft, 0f);
+        _entryList.Top.Set(ListTop, 0f);
+        _entryList.Width.Set(-(ContentLeft + ListRightInset), 1f);
+        _entryList.Height.Set(-ListBottomInsetWithFooter, 1f);
         Append(_entryList);
 
         _scrollbar = new UIScrollbar();
-        _scrollbar.Left.Set(-16f, 1f);
-        _scrollbar.Top.Set(58f, 0f);
-        _scrollbar.Height.Set(-112f, 1f);
+        _scrollbar.Left.Set(-ScrollbarRightInset, 1f);
+        _scrollbar.Top.Set(ListTop, 0f);
+        _scrollbar.Height.Set(-ListBottomInsetWithFooter, 1f);
         Append(_scrollbar);
         _entryList.SetScrollbar(_scrollbar);
 
@@ -64,7 +77,7 @@ public sealed class AtlasNavigationPanel : UIElement
             TextColor = AtlasTheme.EmptyText,
             HAlign = 0.5f
         };
-        _emptyText.Top.Set(105f, 0f);
+        _emptyText.Top.Set(EmptyTextTop, 0f);
 
         Main.instance.LoadItem(ItemID.TrashCan);
         _clearDeathPointsButton = new AtlasBareIconButton(
@@ -164,7 +177,7 @@ public sealed class AtlasNavigationPanel : UIElement
         var bounds = GetDimensions().ToRectangle();
         AtlasPanelRenderer.DrawBronzePanel(spriteBatch, bounds);
 
-        var headerIconPosition = new Vector2(bounds.X + 29f, bounds.Y + 29f);
+        var headerIconPosition = new Vector2(bounds.X + HeaderIconLeft, bounds.Y + HeaderIconTop);
         switch (Category)
         {
             case AtlasMapCategory.PlayerPoints:
@@ -185,7 +198,7 @@ public sealed class AtlasNavigationPanel : UIElement
         Utils.DrawBorderString(
             spriteBatch,
             GetCategoryTitle(),
-            new Vector2(bounds.X + 52f, bounds.Y + 19f),
+            new Vector2(bounds.X + HeaderTextLeft, bounds.Y + HeaderTextTop),
             AtlasTheme.PanelTitleText,
             0.82f);
     }
@@ -449,7 +462,7 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void SetFooterVisible(bool visible)
     {
-        var listBottomOffset = visible ? -112f : -70f;
+        var listBottomOffset = visible ? -ListBottomInsetWithFooter : -ListBottomInset;
         _entryList.Height.Set(listBottomOffset, 1f);
         _scrollbar.Height.Set(listBottomOffset, 1f);
 

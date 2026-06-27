@@ -20,17 +20,13 @@ namespace Atlas.UI.Panels;
 
 public sealed class AtlasCustomPointEditor : UIElement
 {
-    private static readonly Color[] Palette =
-    [
-        new(255, 202, 55),
-        new(105, 211, 255),
-        new(124, 231, 132),
-        new(255, 116, 105),
-        new(211, 139, 255),
-        new(255, 161, 79),
-        new(240, 240, 240),
-        new(92, 160, 255)
-    ];
+    private const float ContentLeft = 32f;
+    private const float LabelTopOffset = 6f;
+    private const float NameInputTop = 76f;
+    private const float IconGridTop = 150f;
+    private const float HiddenToggleTop = 274f;
+    private const float DetailsTop = 306f;
+    private const float ContentRightInset = 28f;
 
     private readonly AtlasTextInputBox _nameInput;
     private readonly AtlasToggleBox _hiddenToggle;
@@ -44,7 +40,6 @@ public sealed class AtlasCustomPointEditor : UIElement
     private readonly int? _pointId;
     private readonly Vector2 _worldPosition;
     private string _selectedIconKey;
-    private Color _selectedColor;
     private bool _confirmDelete;
 
     public AtlasCustomPointEditor(
@@ -57,22 +52,21 @@ public sealed class AtlasCustomPointEditor : UIElement
         _pointId = point?.Id;
         _worldPosition = point?.WorldPosition ?? worldPosition;
         _selectedIconKey = point?.IconKey ?? AtlasCustomMarkerIconCatalog.DefaultIconKey;
-        _selectedColor = point?.Color ?? Palette[0];
         _defaultName = defaultName;
         _close = close;
         _changed = changed;
 
         Width.Set(330f, 0f);
-        Height.Set(point is null ? 404f : 444f, 0f);
+        Height.Set(point is null ? 334f : 374f, 0f);
         HAlign = 0.5f;
         VAlign = 0.5f;
 
         _nameInput = new AtlasTextInputBox(
             point?.Name ?? defaultName,
             () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.NamePlaceholder"));
-        _nameInput.Left.Set(22f, 0f);
-        _nameInput.Top.Set(70f, 0f);
-        _nameInput.Width.Set(-44f, 1f);
+        _nameInput.Left.Set(ContentLeft, 0f);
+        _nameInput.Top.Set(NameInputTop, 0f);
+        _nameInput.Width.Set(-(ContentLeft + ContentRightInset), 1f);
         _nameInput.Height.Set(38f, 0f);
         Append(_nameInput);
         _editControls.Add(_nameInput);
@@ -84,30 +78,19 @@ public sealed class AtlasCustomPointEditor : UIElement
                 icon.Key,
                 () => _selectedIconKey,
                 key => _selectedIconKey = key);
-            iconButton.Left.Set(22f + i % 7 * 40f, 0f);
-            iconButton.Top.Set(141f + i / 7 * 38f, 0f);
+            iconButton.Left.Set(ContentLeft + i % 7 * 40f, 0f);
+            iconButton.Top.Set(IconGridTop + i / 7 * 38f, 0f);
             iconButton.Width.Set(32f, 0f);
             iconButton.Height.Set(32f, 0f);
             Append(iconButton);
             _editControls.Add(iconButton);
         }
 
-        for (var i = 0; i < Palette.Length; i++)
-        {
-            var swatch = new AtlasColorSwatchButton(Palette[i], () => _selectedColor, color => _selectedColor = color);
-            swatch.Left.Set(22f + i % 4 * 38f, 0f);
-            swatch.Top.Set(294f + i / 4 * 34f, 0f);
-            swatch.Width.Set(30f, 0f);
-            swatch.Height.Set(30f, 0f);
-            Append(swatch);
-            _editControls.Add(swatch);
-        }
-
         _hiddenToggle = new AtlasToggleBox(
             point?.Hidden ?? false,
             () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.HiddenToggle"));
-        _hiddenToggle.Left.Set(184f, 0f);
-        _hiddenToggle.Top.Set(295f, 0f);
+        _hiddenToggle.Left.Set(ContentLeft, 0f);
+        _hiddenToggle.Top.Set(HiddenToggleTop, 0f);
         _hiddenToggle.Width.Set(120f, 0f);
         _hiddenToggle.Height.Set(30f, 0f);
         Append(_hiddenToggle);
@@ -193,21 +176,14 @@ public sealed class AtlasCustomPointEditor : UIElement
         DrawText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.NameLabel"),
-            new Vector2(bounds.X + 24f, bounds.Y + 49f),
-            AtlasTheme.InkDialogText,
-            0.58f);
-
-        DrawText(
-            spriteBatch,
-            Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ColorLabel"),
-            new Vector2(bounds.X + 24f, bounds.Y + 273f),
+            new Vector2(bounds.X + ContentLeft, bounds.Y + 49f + LabelTopOffset),
             AtlasTheme.InkDialogText,
             0.58f);
 
         DrawText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.IconLabel"),
-            new Vector2(bounds.X + 24f, bounds.Y + 121f),
+            new Vector2(bounds.X + ContentLeft, bounds.Y + 121f + LabelTopOffset),
             AtlasTheme.InkDialogText,
             0.58f);
 
@@ -215,7 +191,7 @@ public sealed class AtlasCustomPointEditor : UIElement
         DrawText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Details", tile.X, tile.Y),
-            new Vector2(bounds.X + 24f, bounds.Y + 361f),
+            new Vector2(bounds.X + ContentLeft, bounds.Y + DetailsTop),
             AtlasTheme.InkDialogText,
             0.58f);
     }
@@ -232,7 +208,6 @@ public sealed class AtlasCustomPointEditor : UIElement
             AtlasCustomPointSystem.UpdatePoint(
                 _pointId.Value,
                 ResolveName(),
-                _selectedColor,
                 _selectedIconKey,
                 _hiddenToggle.Value);
         }
@@ -241,7 +216,6 @@ public sealed class AtlasCustomPointEditor : UIElement
             AtlasCustomPointSystem.AddPoint(
                 ResolveName(),
                 _worldPosition,
-                _selectedColor,
                 _selectedIconKey,
                 _hiddenToggle.Value);
         }

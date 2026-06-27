@@ -71,7 +71,6 @@ UI: {
 		NameLabel: Name
 		NamePlaceholder: Marker name
 		IconLabel: Icon
-		ColorLabel: Color
 		HiddenToggle: Hide on map
 		Details: Coordinates: {0}, {1}
 		RowTooltip:
