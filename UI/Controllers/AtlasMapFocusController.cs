@@ -1,7 +1,6 @@
+using Atlas.UI.Controls;
 using Microsoft.Xna.Framework;
 using Terraria;
-using Terraria.Audio;
-using Terraria.ID;
 
 namespace Atlas.UI.Controllers;
 
@@ -16,6 +15,6 @@ public static class AtlasMapFocusController
 
         Main.mapFullscreenPos = worldPosition / 16f;
         AtlasMapFocusMarkerController.Start(worldPosition);
-        SoundEngine.PlaySound(SoundID.MenuOpen);
+        AtlasUISounds.PlayToMarker();
     }
 }

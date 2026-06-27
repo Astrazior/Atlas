@@ -3,8 +3,6 @@ using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.Audio;
-using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
 
@@ -15,12 +13,18 @@ public sealed class AtlasImageButton : UIElement
     private readonly string _texturePath;
     private readonly Func<string> _tooltip;
     private readonly Action _onClick;
+    private readonly bool _playClickSound;
 
-    public AtlasImageButton(string texturePath, Func<string> tooltip, Action onClick)
+    public AtlasImageButton(
+        string texturePath,
+        Func<string> tooltip,
+        Action onClick,
+        bool playClickSound = true)
     {
         _texturePath = texturePath;
         _tooltip = tooltip;
         _onClick = onClick;
+        _playClickSound = playClickSound;
         OnLeftClick += HandleClick;
     }
 
@@ -36,7 +40,7 @@ public sealed class AtlasImageButton : UIElement
     public override void MouseOver(UIMouseEvent evt)
     {
         base.MouseOver(evt);
-        SoundEngine.PlaySound(SoundID.MenuTick);
+        AtlasUISounds.PlayHover();
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
@@ -64,7 +68,11 @@ public sealed class AtlasImageButton : UIElement
 
     private void HandleClick(UIMouseEvent evt, UIElement listeningElement)
     {
-        SoundEngine.PlaySound(SoundID.MenuOpen);
+        if (_playClickSound)
+        {
+            AtlasUISounds.PlayButtonClick();
+        }
+
         _onClick();
     }
 }

@@ -3,8 +3,6 @@ using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.Audio;
-using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.UI;
 
@@ -37,7 +35,7 @@ public sealed class AtlasToggleBox : UIElement
     public override void MouseOver(UIMouseEvent evt)
     {
         base.MouseOver(evt);
-        SoundEngine.PlaySound(SoundID.MenuTick);
+        AtlasUISounds.PlayHover();
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
@@ -69,6 +67,6 @@ public sealed class AtlasToggleBox : UIElement
     private void Toggle(UIMouseEvent evt, UIElement listeningElement)
     {
         Value = !Value;
-        SoundEngine.PlaySound(SoundID.MenuOpen);
+        AtlasUISounds.PlayButtonClick();
     }
 }

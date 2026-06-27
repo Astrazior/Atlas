@@ -8,7 +8,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
-using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
@@ -45,7 +44,7 @@ public sealed class AtlasPlayerPointRow : UIElement
     public override void MouseOver(UIMouseEvent evt)
     {
         base.MouseOver(evt);
-        SoundEngine.PlaySound(SoundID.MenuTick);
+        AtlasUISounds.PlayHover();
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)

@@ -53,7 +53,8 @@ public sealed class AtlasMapUIState : UIState
             () => ModContent.Request<Texture2D>(GetAtlasButtonTexturePath()).Value,
             () => Language.GetTextValue("Mods.Atlas.UI.OpenAtlas"),
             ToggleNpcPanel,
-            maxDrawSize: new Vector2(AtlasButtonOpenWidth, AtlasButtonOpenHeight));
+            maxDrawSize: new Vector2(AtlasButtonOpenWidth, AtlasButtonOpenHeight),
+            playClickSound: false);
         _atlasButton.Left.Set(ToolbarLeft, 0f);
         _atlasButton.Top.Set(ToolbarTop, 0f);
         _atlasButton.Width.Set(ButtonSize, 0f);
@@ -129,8 +130,13 @@ public sealed class AtlasMapUIState : UIState
         _navigationPanel.Refresh();
     }
 
-    public void ClosePanel()
+    public void ClosePanel(bool playSound = false)
     {
+        if (playSound && _navigationPanel?.Visible == true)
+        {
+            AtlasUISounds.PlayAtlasClose();
+        }
+
         _navigationPanel?.Hide();
         _atlasButton?.SetActive(false);
         CloseDeleteConfirmation();
@@ -198,7 +204,9 @@ public sealed class AtlasMapUIState : UIState
             return;
         }
 
+        var wasVisible = _navigationPanel.Visible;
         _navigationPanel.ShowDeathPoints();
+        PlayAtlasOpenSoundIfNeeded(wasVisible);
         _atlasButton.SetActive(true);
         ShowCategoryButtons();
         SyncCategoryButtons();
@@ -212,7 +220,9 @@ public sealed class AtlasMapUIState : UIState
             return;
         }
 
+        var wasVisible = _navigationPanel.Visible;
         _navigationPanel.Show();
+        PlayAtlasOpenSoundIfNeeded(wasVisible);
         _navigationPanel.SelectCategory(AtlasMapCategory.CustomPoints);
         _atlasButton.SetActive(true);
         ShowCategoryButtons();
@@ -229,11 +239,12 @@ public sealed class AtlasMapUIState : UIState
 
         if (_navigationPanel.Visible)
         {
-            ClosePanel();
+            ClosePanel(playSound: true);
             return;
         }
 
         _navigationPanel.Show();
+        AtlasUISounds.PlayAtlasOpen();
         _navigationPanel.Refresh(force: true);
         _atlasButton.SetActive(true);
         ShowCategoryButtons();
@@ -399,6 +410,14 @@ public sealed class AtlasMapUIState : UIState
         return _navigationPanel?.Visible == true
             ? AtlasButtonOpenTexturePath
             : AtlasButtonClosedTexturePath;
+    }
+
+    private static void PlayAtlasOpenSoundIfNeeded(bool wasVisible)
+    {
+        if (!wasVisible)
+        {
+            AtlasUISounds.PlayAtlasOpen();
+        }
     }
 
     private void ShowCategoryButtons()

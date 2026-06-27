@@ -31,6 +31,12 @@ public sealed class AtlasMarkerIconButton : UIElement
         }
     }
 
+    public override void MouseOver(UIMouseEvent evt)
+    {
+        base.MouseOver(evt);
+        AtlasUISounds.PlayHover();
+    }
+
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         var bounds = GetDimensions().ToRectangle();
@@ -46,6 +52,7 @@ public sealed class AtlasMarkerIconButton : UIElement
 
     private void Select(UIMouseEvent evt, UIElement listeningElement)
     {
+        AtlasUISounds.PlayButtonClick();
         _select(_iconKey);
     }
 }

@@ -3,8 +3,6 @@ using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.Audio;
-using Terraria.ID;
 using Terraria.UI;
 
 namespace Atlas.UI.Controls;
@@ -16,6 +14,7 @@ public sealed class AtlasBareIconButton : UIElement
     private readonly Action _onClick;
     private readonly Color _color;
     private readonly Vector2? _maxDrawSize;
+    private readonly bool _playClickSound;
     private bool _active;
 
     public AtlasBareIconButton(
@@ -23,13 +22,15 @@ public sealed class AtlasBareIconButton : UIElement
         Func<string> tooltip,
         Action onClick,
         Color? color = null,
-        Vector2? maxDrawSize = null)
+        Vector2? maxDrawSize = null,
+        bool playClickSound = true)
     {
         _texture = texture;
         _tooltip = tooltip;
         _onClick = onClick;
         _color = color ?? Color.White;
         _maxDrawSize = maxDrawSize;
+        _playClickSound = playClickSound;
         OnLeftClick += HandleClick;
     }
 
@@ -50,7 +51,7 @@ public sealed class AtlasBareIconButton : UIElement
     public override void MouseOver(UIMouseEvent evt)
     {
         base.MouseOver(evt);
-        SoundEngine.PlaySound(SoundID.MenuTick);
+        AtlasUISounds.PlayHover();
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
@@ -85,7 +86,11 @@ public sealed class AtlasBareIconButton : UIElement
 
     private void HandleClick(UIMouseEvent evt, UIElement listeningElement)
     {
-        SoundEngine.PlaySound(SoundID.MenuOpen);
+        if (_playClickSound)
+        {
+            AtlasUISounds.PlayButtonClick();
+        }
+
         _onClick();
     }
 }

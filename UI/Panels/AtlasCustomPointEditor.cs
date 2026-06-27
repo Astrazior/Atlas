@@ -107,7 +107,8 @@ public sealed class AtlasCustomPointEditor : UIElement
         _saveButton = new AtlasImageButton(
             "Atlas/Assets/UI/Buttons/save",
             () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Save"),
-            Save);
+            Save,
+            playClickSound: false);
         _saveButton.Left.Set(point is null ? SoloSaveButtonLeft : PairedSaveButtonLeft, 0.5f);
         _saveButton.Top.Set(ActionButtonTop, 0f);
         _saveButton.Width.Set(ButtonSize, 0f);
@@ -199,6 +200,8 @@ public sealed class AtlasCustomPointEditor : UIElement
             return;
         }
 
+        var isNewPoint = !_pointId.HasValue;
+
         if (_pointId.HasValue)
         {
             AtlasCustomPointSystem.UpdatePoint(
@@ -216,7 +219,15 @@ public sealed class AtlasCustomPointEditor : UIElement
                 _hiddenToggle.Value);
         }
 
-        SoundEngine.PlaySound(SoundID.Grab);
+        if (isNewPoint)
+        {
+            AtlasUISounds.PlayMarkerCreate();
+        }
+        else
+        {
+            AtlasUISounds.PlayButtonClick();
+        }
+
         _changed();
         _close();
     }
@@ -256,7 +267,7 @@ public sealed class AtlasCustomPointEditor : UIElement
             _deleteButton?.Left.Set(SoloSaveButtonLeft, 0.5f);
             _deleteButton?.Top.Set(ConfirmDeleteButtonTop, 0f);
             _deleteButton?.Recalculate();
-            SoundEngine.PlaySound(SoundID.MenuOpen);
+            AtlasUISounds.PlayButtonClick();
             return;
         }
 

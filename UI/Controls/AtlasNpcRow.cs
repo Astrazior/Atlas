@@ -6,7 +6,6 @@ using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.UI;
@@ -36,7 +35,7 @@ public sealed class AtlasNpcRow : UIElement
     public override void MouseOver(UIMouseEvent evt)
     {
         base.MouseOver(evt);
-        SoundEngine.PlaySound(SoundID.MenuTick);
+        AtlasUISounds.PlayHover();
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)

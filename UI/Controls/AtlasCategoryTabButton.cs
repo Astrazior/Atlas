@@ -4,8 +4,6 @@ using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.Audio;
-using Terraria.ID;
 using Terraria.UI;
 
 namespace Atlas.UI.Controls;
@@ -45,7 +43,7 @@ public sealed class AtlasCategoryTabButton : UIElement
         _tooltip = tooltip;
         OnLeftClick += (_, _) =>
         {
-            SoundEngine.PlaySound(SoundID.MenuOpen);
+            AtlasUISounds.PlayButtonClick();
             onClick();
         };
     }
@@ -82,7 +80,7 @@ public sealed class AtlasCategoryTabButton : UIElement
     public override void MouseOver(UIMouseEvent evt)
     {
         base.MouseOver(evt);
-        SoundEngine.PlaySound(SoundID.MenuTick);
+        AtlasUISounds.PlayHover();
     }
 
     public override bool ContainsPoint(Vector2 point)
