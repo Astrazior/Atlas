@@ -28,10 +28,10 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float HeaderTextTop = 44f;
     private const float ListTop = 78f;
     private const float ListRightInset = 34f;
-    private const float ScrollbarRightInset = 9f;
+    private const float ScrollbarRightInset = 32f;
     private const float EmptyTextTop = 125f;
-    private const float ListBottomInset = 78f;
-    private const float ListBottomInsetWithFooter = 120f;
+    private const float ListBottomInset = 104f;
+    private const float ListBottomInsetWithFooter = 132f;
 
     private readonly UIList _entryList;
     private readonly UIScrollbar _scrollbar;
@@ -65,9 +65,10 @@ public sealed class AtlasNavigationPanel : UIElement
         _entryList.Height.Set(-ListBottomInsetWithFooter, 1f);
         Append(_entryList);
 
-        _scrollbar = new UIScrollbar();
+        _scrollbar = new AtlasScrollbar();
         _scrollbar.Left.Set(-ScrollbarRightInset, 1f);
         _scrollbar.Top.Set(ListTop, 0f);
+        _scrollbar.Width.Set(20f, 0f);
         _scrollbar.Height.Set(-ListBottomInsetWithFooter, 1f);
         Append(_scrollbar);
         _entryList.SetScrollbar(_scrollbar);
@@ -190,6 +191,7 @@ public sealed class AtlasNavigationPanel : UIElement
                 DrawGuideHeaderIcon(spriteBatch, headerIconPosition);
                 break;
             case AtlasMapCategory.DeathPoints:
+            case AtlasMapCategory.Pylons:
             default:
                 DrawItemHeaderIcon(spriteBatch, headerIconPosition, GetCategoryIconItemId());
                 break;
@@ -399,7 +401,7 @@ public sealed class AtlasNavigationPanel : UIElement
     private void RefreshCustomPoints(bool force)
     {
         SetFooterVisible(false);
-        var version = global::Atlas.Systems.AtlasCustomPointSystem.Version;
+        var version = Systems.AtlasCustomPointSystem.Version;
         if (!force && version == _shownCustomPointsVersion)
         {
             return;
@@ -411,19 +413,21 @@ public sealed class AtlasNavigationPanel : UIElement
 
         var active = AtlasCustomPointResolver.ResolveActive();
         var hidden = AtlasCustomPointResolver.ResolveHidden();
-        if (active.Count == 0 && hidden.Count == 0)
+        switch (active.Count)
         {
-            ShowEmpty("Mods.Atlas.UI.CustomPoints.Empty");
-            return;
-        }
-
-        if (active.Count > 0)
-        {
-            _entryList.Add(new AtlasCustomPointSectionHeader(
-                () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ActiveSection")));
-            foreach (var point in active)
+            case 0 when hidden.Count == 0:
+                ShowEmpty("Mods.Atlas.UI.CustomPoints.Empty");
+                return;
+            case > 0:
             {
-                _entryList.Add(new AtlasCustomPointRow(point, _requestEditCustomPoint));
+                _entryList.Add(new AtlasCustomPointSectionHeader(
+                    () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ActiveSection")));
+                foreach (var point in active)
+                {
+                    _entryList.Add(new AtlasCustomPointRow(point, _requestEditCustomPoint));
+                }
+
+                break;
             }
         }
 
@@ -498,7 +502,6 @@ public sealed class AtlasNavigationPanel : UIElement
             AtlasMapCategory.DeathPoints => ItemID.Tombstone,
             AtlasMapCategory.PlayerPoints => ItemID.GPS,
             AtlasMapCategory.Pylons => ItemID.TeleportationPylonPurity,
-            AtlasMapCategory.CustomPoints => ItemID.Compass,
             _ => ItemID.Compass
         };
     }
