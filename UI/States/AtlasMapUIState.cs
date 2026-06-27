@@ -38,6 +38,7 @@ public sealed class AtlasMapUIState : UIState
     private AtlasBareIconButton? _atlasButton;
     private AtlasNavigationPanel? _navigationPanel;
     private AtlasCategoryTabButton? _npcCategoryButton;
+    private AtlasCategoryTabButton? _favoriteCategoryButton;
     private AtlasCategoryTabButton? _deathCategoryButton;
     private AtlasCategoryTabButton? _playerCategoryButton;
     private AtlasCategoryTabButton? _pylonCategoryButton;
@@ -82,6 +83,10 @@ public sealed class AtlasMapUIState : UIState
             "Mods.Atlas.UI.TownNpcs",
             AtlasMapCategory.TownNpcs,
             LeftCategoryTabsLeft + CategoryTabSpacing);
+        _favoriteCategoryButton = CreateFavoriteCategoryButton(
+            "Mods.Atlas.UI.Favorites.Title",
+            AtlasMapCategory.Favorites,
+            LeftCategoryTabsLeft + CategoryTabSpacing * 2f);
         _deathCategoryButton = CreateCategoryButton(
             ItemID.Tombstone,
             "Mods.Atlas.UI.DeathPoints.Title",
@@ -165,6 +170,8 @@ public sealed class AtlasMapUIState : UIState
                 || _navigationPanel?.IsMouseOverPanel() == true
                 || _npcCategoryButton?.ContainsPoint(mousePosition) == true
                 || _npcCategoryButton?.IsMouseOverButton == true
+                || _favoriteCategoryButton?.ContainsPoint(mousePosition) == true
+                || _favoriteCategoryButton?.IsMouseOverButton == true
                 || _deathCategoryButton?.ContainsPoint(mousePosition) == true
                 || _deathCategoryButton?.IsMouseOverButton == true
                 || _playerCategoryButton?.ContainsPoint(mousePosition) == true
@@ -315,6 +322,27 @@ public sealed class AtlasMapUIState : UIState
         Append(button);
         return button;
     }
+
+    private AtlasCategoryTabButton CreateFavoriteCategoryButton(
+        string localizationKey,
+        AtlasMapCategory category,
+        float left)
+    {
+        var button = new AtlasCategoryTabButton(
+            DrawFavoriteCategoryIcon,
+            () => Language.GetTextValue(localizationKey),
+            () =>
+            {
+                _navigationPanel?.SelectCategory(category);
+                SyncCategoryButtons();
+            });
+        button.Left.Set(left, 0f);
+        button.Top.Set(CategoryTabTop, 0f);
+        button.Width.Set(40f, 0f);
+        button.Height.Set(40f, 0f);
+        Append(button);
+        return button;
+    }
     
     private AtlasCategoryTabButton CreateGuideCategoryButton(
         string localizationKey,
@@ -381,6 +409,25 @@ public sealed class AtlasMapUIState : UIState
             0f);
     }
 
+    private static void DrawFavoriteCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
+    {
+        const string TexturePath = "Images/UI/Bestiary/Icon_Rank_Light";
+        var icon = Main.Assets.Request<Texture2D>(TexturePath).Value;
+        var center = new Vector2(bounds.X + 20f, bounds.Y + 18f);
+        var iconScale = MathF.Min(27f / icon.Width, 27f / icon.Height);
+
+        spriteBatch.Draw(
+            icon,
+            center,
+            null,
+            iconColor,
+            0f,
+            icon.Size() * 0.5f,
+            iconScale,
+            SpriteEffects.None,
+            0f);
+    }
+
     private static void DrawCustomPointCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
     {
         AtlasCustomMarkerIconRenderer.Draw(
@@ -399,6 +446,7 @@ public sealed class AtlasMapUIState : UIState
         }
 
         _npcCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.TownNpcs);
+        _favoriteCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Favorites);
         _deathCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.DeathPoints);
         _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
         _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
@@ -423,6 +471,7 @@ public sealed class AtlasMapUIState : UIState
     private void ShowCategoryButtons()
     {
         _npcCategoryButton?.Show();
+        _favoriteCategoryButton?.Show();
         _deathCategoryButton?.Show();
         _playerCategoryButton?.Show();
         _pylonCategoryButton?.Show();
@@ -432,6 +481,7 @@ public sealed class AtlasMapUIState : UIState
     private void HideCategoryButtons()
     {
         _npcCategoryButton?.Hide();
+        _favoriteCategoryButton?.Hide();
         _deathCategoryButton?.Hide();
         _playerCategoryButton?.Hide();
         _pylonCategoryButton?.Hide();

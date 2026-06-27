@@ -1,4 +1,5 @@
 using System;
+using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -65,15 +66,29 @@ public sealed class AtlasNpcRow : UIElement
             AtlasTheme.RowTitleText,
             0.78f);
 
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreateTownNpc(npc.type);
+        AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
+
         if (IsMouseHovering)
         {
-            AtlasNpcTooltip.Request(_npcId);
+            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
+            {
+                AtlasNpcTooltip.Request(_npcId);
+            }
         }
     }
 
     private void FocusNpc(UIMouseEvent evt, UIElement listeningElement)
     {
         if (!TryGetNpc(out var npc))
+        {
+            return;
+        }
+
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreateTownNpc(npc.type);
+        if (AtlasFavoriteButtonRenderer.TryHandleClick(
+                GetDimensions().ToRectangle(),
+                favoriteTarget))
         {
             return;
         }

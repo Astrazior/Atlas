@@ -1,5 +1,6 @@
 using System;
 using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -67,14 +68,28 @@ public sealed class AtlasCustomPointRow : UIElement
             AtlasTheme.RowSecondaryText,
             0.58f);
 
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreateCustomPoint(_info.Id);
+        AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
+
         if (IsMouseHovering)
         {
-            AtlasPaperTooltip.Request(Language.GetTextValue("Mods.Atlas.UI.CustomPoints.RowTooltip"));
+            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
+            {
+                AtlasPaperTooltip.Request(Language.GetTextValue("Mods.Atlas.UI.CustomPoints.RowTooltip"));
+            }
         }
     }
 
     private void FocusPoint(UIMouseEvent evt, UIElement listeningElement)
     {
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreateCustomPoint(_info.Id);
+        if (AtlasFavoriteButtonRenderer.TryHandleClick(
+                GetDimensions().ToRectangle(),
+                favoriteTarget))
+        {
+            return;
+        }
+
         if (!_info.Hidden)
         {
             AtlasMapFocusController.Focus(_info.WorldPosition);
@@ -83,6 +98,11 @@ public sealed class AtlasCustomPointRow : UIElement
 
     private void EditPoint(UIMouseEvent evt, UIElement listeningElement)
     {
+        if (AtlasFavoriteButtonRenderer.IsMouseOver(GetDimensions().ToRectangle()))
+        {
+            return;
+        }
+
         AtlasUISounds.PlayButtonClick();
         _requestEdit(_info);
     }

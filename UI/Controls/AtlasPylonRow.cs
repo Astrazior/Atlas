@@ -1,5 +1,6 @@
 using System;
 using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -62,10 +63,16 @@ public sealed class AtlasPylonRow : UIElement
             AtlasTheme.RowSecondaryText,
             0.58f);
 
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreatePylon(_info);
+        AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
+
         if (IsMouseHovering)
         {
-            AtlasPaperTooltip.Request(
-                Language.GetTextValue("Mods.Atlas.UI.Pylons.RowTooltip"));
+            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
+            {
+                AtlasPaperTooltip.Request(
+                    Language.GetTextValue("Mods.Atlas.UI.Pylons.RowTooltip"));
+            }
         }
     }
 
@@ -89,6 +96,14 @@ public sealed class AtlasPylonRow : UIElement
 
     private void FocusPylon(UIMouseEvent evt, UIElement listeningElement)
     {
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreatePylon(_info);
+        if (AtlasFavoriteButtonRenderer.TryHandleClick(
+                GetDimensions().ToRectangle(),
+                favoriteTarget))
+        {
+            return;
+        }
+
         AtlasMapFocusController.Focus(_info.WorldPosition);
     }
 }

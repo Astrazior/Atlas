@@ -3,6 +3,13 @@ UI: {
 	TownNpcs: Town NPCs
 	NoTownNpcs: No town NPCs are currently present.
 
+	Favorites: {
+		Title: Favorites
+		Empty: No favorite landmarks yet.
+		Add: Add to favorites
+		Remove: Remove from favorites
+	}
+
 	DeathPoints: {
 		Title: Death points
 		Empty: No death point is currently recorded.

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Atlas.Data.Models;
 using Atlas.Data.Resolvers;
+using Atlas.Systems;
 using Atlas.UI.Controls;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -114,6 +116,10 @@ public sealed class AtlasNavigationPanel : UIElement
                 RefreshNpcRows(force);
                 break;
 
+            case AtlasMapCategory.Favorites:
+                RefreshFavorites();
+                break;
+
             case AtlasMapCategory.DeathPoints:
                 RefreshDeathPoint(force);
                 break;
@@ -187,6 +193,9 @@ public sealed class AtlasNavigationPanel : UIElement
             case AtlasMapCategory.CustomPoints:
                 DrawCustomPointHeaderIcon(spriteBatch, headerIconPosition);
                 break;
+            case AtlasMapCategory.Favorites:
+                DrawFavoriteHeaderIcon(spriteBatch, headerIconPosition);
+                break;
             case AtlasMapCategory.TownNpcs:
                 DrawGuideHeaderIcon(spriteBatch, headerIconPosition);
                 break;
@@ -258,6 +267,24 @@ public sealed class AtlasNavigationPanel : UIElement
             34f);
     }
 
+    private static void DrawFavoriteHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
+    {
+        const string TexturePath = "Images/UI/Bestiary/Icon_Rank_Light";
+        var icon = Main.Assets.Request<Texture2D>(TexturePath).Value;
+        var scale = MathF.Min(32f / icon.Width, 32f / icon.Height);
+
+        spriteBatch.Draw(
+            icon,
+            position,
+            null,
+            Color.White,
+            0f,
+            icon.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+    }
+
     public void SelectCategory(AtlasMapCategory category)
     {
         if (Category == category)
@@ -299,6 +326,177 @@ public sealed class AtlasNavigationPanel : UIElement
         {
             _entryList.Add(new AtlasNpcRow(npcId));
         }
+    }
+
+    private void RefreshFavorites()
+    {
+        SetFooterVisible(false);
+        _entryList.Clear();
+        _emptyText.Remove();
+
+        var shown = 0;
+        foreach (var favorite in AtlasFavoriteSystem.GetFavorites())
+        {
+            shown += TryAddFavoriteRow(favorite) ? 1 : 0;
+        }
+
+        if (shown == 0)
+        {
+            ShowEmpty("Mods.Atlas.UI.Favorites.Empty");
+        }
+    }
+
+    private bool TryAddFavoriteRow(AtlasFavoriteEntry favorite)
+    {
+        switch (favorite.Target.Kind)
+        {
+            case AtlasFavoriteTargetKind.TownNpc:
+                if (TryResolveFavoriteNpc(favorite.Target.Key, out var npcId))
+                {
+                    _entryList.Add(new AtlasNpcRow(npcId));
+                    return true;
+                }
+
+                return false;
+
+            case AtlasFavoriteTargetKind.PlayerPoint:
+                if (TryResolveFavoritePlayerPoint(favorite.Target.Key, out var playerPoint))
+                {
+                    _entryList.Add(new AtlasPlayerPointRow(playerPoint));
+                    return true;
+                }
+
+                return false;
+
+            case AtlasFavoriteTargetKind.Pylon:
+                if (TryResolveFavoritePylon(favorite.Target.Key, out var pylon))
+                {
+                    _entryList.Add(new AtlasPylonRow(pylon));
+                    return true;
+                }
+
+                return false;
+
+            case AtlasFavoriteTargetKind.CustomPoint:
+                if (TryResolveFavoriteCustomPoint(favorite.Target.Key, out var customPoint)
+                    && customPoint is not null)
+                {
+                    _entryList.Add(new AtlasCustomPointRow(customPoint, _requestEditCustomPoint));
+                    return true;
+                }
+
+                return false;
+
+            case AtlasFavoriteTargetKind.DeathPoint:
+                if (Main.LocalPlayer.showLastDeath)
+                {
+                    _entryList.Add(new AtlasDeathPointRow(_requestClearDeathPoints));
+                    return true;
+                }
+
+                return false;
+
+            default:
+                return false;
+        }
+    }
+
+    private static bool TryResolveFavoriteNpc(string key, out int npcId)
+    {
+        npcId = -1;
+        if (!int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var npcType))
+        {
+            return false;
+        }
+
+        for (var index = 0; index < Main.maxNPCs; index++)
+        {
+            var npc = Main.npc[index];
+            if (npc is not { active: true, isLikeATownNPC: true } || npc.type != npcType)
+            {
+                continue;
+            }
+
+            npcId = npc.whoAmI;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryResolveFavoritePlayerPoint(string key, out AtlasPlayerPointInfo point)
+    {
+        if (!Enum.TryParse(key, out AtlasPlayerPointKind kind))
+        {
+            point = default;
+            return false;
+        }
+
+        foreach (var playerPoint in AtlasPlayerPointResolver.Resolve())
+        {
+            if (playerPoint.Kind != kind)
+            {
+                continue;
+            }
+
+            point = playerPoint;
+            return true;
+        }
+
+        point = default;
+        return false;
+    }
+
+    private static bool TryResolveFavoritePylon(string key, out AtlasPylonInfo pylon)
+    {
+        var parts = key.Split(':');
+        if (parts.Length != 3
+            || !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var pylonType)
+            || !short.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var tileX)
+            || !short.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var tileY))
+        {
+            pylon = default;
+            return false;
+        }
+
+        foreach (var candidate in AtlasPylonResolver.Resolve())
+        {
+            if ((int)candidate.PylonType != pylonType
+                || candidate.TilePosition.X != tileX
+                || candidate.TilePosition.Y != tileY)
+            {
+                continue;
+            }
+
+            pylon = candidate;
+            return true;
+        }
+
+        pylon = default;
+        return false;
+    }
+
+    private static bool TryResolveFavoriteCustomPoint(string key, out AtlasCustomPointInfo? point)
+    {
+        if (!int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
+        {
+            point = default;
+            return false;
+        }
+
+        foreach (var customPoint in AtlasCustomPointSystem.GetPoints())
+        {
+            if (customPoint.Id != id)
+            {
+                continue;
+            }
+
+            point = customPoint;
+            return true;
+        }
+
+        point = default;
+        return false;
     }
 
     private void RefreshDeathPoint(bool force)
@@ -487,6 +685,7 @@ public sealed class AtlasNavigationPanel : UIElement
         return Category switch
         {
             AtlasMapCategory.TownNpcs => Language.GetTextValue("Mods.Atlas.UI.TownNpcs"),
+            AtlasMapCategory.Favorites => Language.GetTextValue("Mods.Atlas.UI.Favorites.Title"),
             AtlasMapCategory.DeathPoints => Language.GetTextValue("Mods.Atlas.UI.DeathPoints.Title"),
             AtlasMapCategory.PlayerPoints => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.Title"),
             AtlasMapCategory.Pylons => Language.GetTextValue("Mods.Atlas.UI.Pylons.Title"),

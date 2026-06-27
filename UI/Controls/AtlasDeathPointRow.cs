@@ -1,4 +1,5 @@
 using System;
+using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -88,10 +89,16 @@ public sealed class AtlasDeathPointRow : UIElement
             AtlasTheme.RowSecondaryText,
             0.56f);
 
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreateDeathPoint();
+        AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
+
         if (IsMouseHovering)
         {
-            AtlasPaperTooltip.Request(
-                Language.GetTextValue("Mods.Atlas.UI.DeathPoints.RowTooltip"));
+            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
+            {
+                AtlasPaperTooltip.Request(
+                    Language.GetTextValue("Mods.Atlas.UI.DeathPoints.RowTooltip"));
+            }
         }
     }
 
@@ -123,6 +130,14 @@ public sealed class AtlasDeathPointRow : UIElement
 
     private static void FocusDeathPoint(UIMouseEvent evt, UIElement listeningElement)
     {
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreateDeathPoint();
+        if (AtlasFavoriteButtonRenderer.TryHandleClick(
+                listeningElement.GetDimensions().ToRectangle(),
+                favoriteTarget))
+        {
+            return;
+        }
+
         if (Main.LocalPlayer.showLastDeath)
         {
             AtlasMapFocusController.Focus(Main.LocalPlayer.lastDeathPostion);
@@ -131,6 +146,11 @@ public sealed class AtlasDeathPointRow : UIElement
 
     private void RequestDelete(UIMouseEvent evt, UIElement listeningElement)
     {
+        if (AtlasFavoriteButtonRenderer.IsMouseOver(GetDimensions().ToRectangle()))
+        {
+            return;
+        }
+
         if (!Main.LocalPlayer.showLastDeath)
         {
             return;

@@ -1,5 +1,6 @@
 using System;
 using Atlas.Data.Models;
+using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
@@ -11,6 +12,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 using Terraria.UI;
 
 namespace Atlas.UI.Controls;
@@ -68,10 +70,16 @@ public sealed class AtlasPlayerPointRow : UIElement
             AtlasTheme.RowSecondaryText,
             0.58f);
 
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreatePlayerPoint(_info.Kind);
+        AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
+
         if (IsMouseHovering)
         {
-            AtlasPaperTooltip.Request(
-                Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.RowTooltip"));
+            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
+            {
+                AtlasPaperTooltip.Request(
+                    Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.RowTooltip"));
+            }
         }
     }
     
@@ -164,8 +172,11 @@ public sealed class AtlasPlayerPointRow : UIElement
             DrawTextureCentered(spriteBatch, texture, center, maxWidth, maxHeight);
             return true;
         }
-        catch
+        catch (Exception exception)
         {
+            ModContent.GetInstance<global::Atlas.Atlas>().Logger.Debug(
+                "Failed to draw Atlas player point texture asset.",
+                exception);
             return false;
         }
     }
@@ -199,6 +210,14 @@ public sealed class AtlasPlayerPointRow : UIElement
 
     private void FocusPoint(UIMouseEvent evt, UIElement listeningElement)
     {
+        var favoriteTarget = AtlasFavoriteTargetFactory.CreatePlayerPoint(_info.Kind);
+        if (AtlasFavoriteButtonRenderer.TryHandleClick(
+                GetDimensions().ToRectangle(),
+                favoriteTarget))
+        {
+            return;
+        }
+
         AtlasMapFocusController.Focus(_info.WorldPosition);
     }
 }
