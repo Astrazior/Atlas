@@ -12,15 +12,20 @@ using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 using Terraria.UI;
 
 namespace Atlas.UI;
 
 public sealed class AtlasMapUIState : UIState
 {
+    private const string AtlasButtonClosedTexturePath = "Atlas/Assets/UI/Buttons/atlas";
+    private const string AtlasButtonOpenTexturePath = "Atlas/Assets/UI/Buttons/atlas_open";
     private const float ToolbarLeft = 18f;
     private const float ToolbarTop = 176f;
     private const float ButtonSize = 48f;
+    private const float AtlasButtonOpenWidth = 64f;
+    private const float AtlasButtonOpenHeight = 48f;
     private const float PanelLeft = ToolbarLeft + ButtonSize + 12f;
     private const float PanelTop = ToolbarTop;
     private const float PanelWidth = 318f;
@@ -44,12 +49,11 @@ public sealed class AtlasMapUIState : UIState
 
     public override void OnInitialize()
     {
-        Main.instance.LoadItem(ItemID.Compass);
-
         _atlasButton = new AtlasBareIconButton(
-            () => TextureAssets.Item[ItemID.Compass].Value,
+            () => ModContent.Request<Texture2D>(GetAtlasButtonTexturePath()).Value,
             () => Language.GetTextValue("Mods.Atlas.UI.OpenAtlas"),
-            ToggleNpcPanel);
+            ToggleNpcPanel,
+            maxDrawSize: new Vector2(AtlasButtonOpenWidth, AtlasButtonOpenHeight));
         _atlasButton.Left.Set(ToolbarLeft, 0f);
         _atlasButton.Top.Set(ToolbarTop, 0f);
         _atlasButton.Width.Set(ButtonSize, 0f);
@@ -388,6 +392,13 @@ public sealed class AtlasMapUIState : UIState
         _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
         _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
         _customPointCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.CustomPoints);
+    }
+
+    private string GetAtlasButtonTexturePath()
+    {
+        return _navigationPanel?.Visible == true
+            ? AtlasButtonOpenTexturePath
+            : AtlasButtonClosedTexturePath;
     }
 
     private void ShowCategoryButtons()

@@ -15,18 +15,21 @@ public sealed class AtlasBareIconButton : UIElement
     private readonly Func<string> _tooltip;
     private readonly Action _onClick;
     private readonly Color _color;
+    private readonly Vector2? _maxDrawSize;
     private bool _active;
 
     public AtlasBareIconButton(
         Func<Texture2D> texture,
         Func<string> tooltip,
         Action onClick,
-        Color? color = null)
+        Color? color = null,
+        Vector2? maxDrawSize = null)
     {
         _texture = texture;
         _tooltip = tooltip;
         _onClick = onClick;
         _color = color ?? Color.White;
+        _maxDrawSize = maxDrawSize;
         OnLeftClick += HandleClick;
     }
 
@@ -54,8 +57,9 @@ public sealed class AtlasBareIconButton : UIElement
     {
         var bounds = GetDimensions().ToRectangle();
         var texture = _texture();
-        var targetSize = MathF.Min(bounds.Width, bounds.Height) - 4f;
-        var scale = MathF.Min(targetSize / texture.Width, targetSize / texture.Height);
+        var maxDrawSize = _maxDrawSize ?? new Vector2(
+            MathF.Min(bounds.Width, bounds.Height) - 4f);
+        var scale = MathF.Min(maxDrawSize.X / texture.Width, maxDrawSize.Y / texture.Height);
 
         if (IsMouseHovering || _active)
         {
