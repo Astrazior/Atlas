@@ -25,6 +25,10 @@ public sealed class AtlasMapUIState : UIState
     private const float PanelTop = ToolbarTop;
     private const float PanelWidth = 318f;
     private const float PanelHeight = 470f;
+    private const float CategoryTabTop = PanelTop - 18f;
+    private const float CategoryTabSpacing = 39f;
+    private const float LeftCategoryTabsLeft = PanelLeft + 18f;
+    private const float RightCategoryTabsLeft = PanelLeft + 188f;
 
     private AtlasBareIconButton? _atlasButton;
     private AtlasNavigationPanel? _navigationPanel;
@@ -65,28 +69,28 @@ public sealed class AtlasMapUIState : UIState
         Main.instance.LoadItem(ItemID.GPS);
         Main.instance.LoadItem(ItemID.TeleportationPylonPurity);
 
+        _customPointCategoryButton = CreateCustomPointCategoryButton(
+            "Mods.Atlas.UI.CustomPoints.Title",
+            AtlasMapCategory.CustomPoints,
+            LeftCategoryTabsLeft);
         _npcCategoryButton = CreateGuideCategoryButton(
             "Mods.Atlas.UI.TownNpcs",
             AtlasMapCategory.TownNpcs,
-            PanelLeft + 61f);
+            LeftCategoryTabsLeft + CategoryTabSpacing);
         _deathCategoryButton = CreateCategoryButton(
             ItemID.Tombstone,
             "Mods.Atlas.UI.DeathPoints.Title",
             AtlasMapCategory.DeathPoints,
-            PanelLeft + 107f);
+            RightCategoryTabsLeft);
         _playerCategoryButton = CreatePlayerCategoryButton(
             "Mods.Atlas.UI.PlayerPoints.Title",
             AtlasMapCategory.PlayerPoints,
-            PanelLeft + 153f);
+            RightCategoryTabsLeft + CategoryTabSpacing);
         _pylonCategoryButton = CreateCategoryButton(
             ItemID.TeleportationPylonPurity,
             "Mods.Atlas.UI.Pylons.Title",
             AtlasMapCategory.Pylons,
-            PanelLeft + 199f);
-        _customPointCategoryButton = CreateCustomPointCategoryButton(
-            "Mods.Atlas.UI.CustomPoints.Title",
-            AtlasMapCategory.CustomPoints,
-            PanelLeft + 245f);
+            RightCategoryTabsLeft + CategoryTabSpacing * 2f);
         HideCategoryButtons();
     }
 
@@ -247,7 +251,7 @@ public sealed class AtlasMapUIState : UIState
                 SyncCategoryButtons();
             });
         button.Left.Set(left, 0f);
-        button.Top.Set(PanelTop - 34f, 0f);
+        button.Top.Set(CategoryTabTop, 0f);
         button.Width.Set(40f, 0f);
         button.Height.Set(40f, 0f);
         Append(button);
@@ -269,7 +273,7 @@ public sealed class AtlasMapUIState : UIState
                 SyncCategoryButtons();
             });
         button.Left.Set(left, 0f);
-        button.Top.Set(PanelTop - 34f, 0f);
+        button.Top.Set(CategoryTabTop, 0f);
         button.Width.Set(40f, 0f);
         button.Height.Set(40f, 0f);
         Append(button);
@@ -290,7 +294,7 @@ public sealed class AtlasMapUIState : UIState
                 SyncCategoryButtons();
             });
         button.Left.Set(left, 0f);
-        button.Top.Set(PanelTop - 34f, 0f);
+        button.Top.Set(CategoryTabTop, 0f);
         button.Width.Set(40f, 0f);
         button.Height.Set(40f, 0f);
         Append(button);
@@ -312,7 +316,7 @@ public sealed class AtlasMapUIState : UIState
             });
 
         button.Left.Set(left, 0f);
-        button.Top.Set(PanelTop - 34f, 0f);
+        button.Top.Set(CategoryTabTop, 0f);
         button.Width.Set(40f, 0f);
         button.Height.Set(40f, 0f);
         Append(button);
