@@ -26,7 +26,7 @@ public sealed class AtlasCustomPointRow : UIElement
         _info = info;
         _requestEdit = requestEdit;
         Width.Set(0f, 1f);
-        Height.Set(54f, 0f);
+        Height.Set(58f, 0f);
         OnLeftClick += FocusPoint;
         OnRightClick += EditPoint;
     }

@@ -20,7 +20,7 @@ public sealed class AtlasNpcRow : UIElement
     {
         _npcId = npcId;
         Width.Set(0f, 1f);
-        Height.Set(48f, 0f);
+        Height.Set(58f, 0f);
         OnLeftClick += FocusNpc;
     }
 

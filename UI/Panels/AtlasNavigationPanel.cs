@@ -22,10 +22,10 @@ namespace Atlas.UI.Panels;
 public sealed class AtlasNavigationPanel : UIElement
 {
     private const float ContentLeft = 26f;
-    private const float HeaderIconLeft = 36f;
-    private const float HeaderIconTop = 33f;
-    private const float HeaderTextLeft = 67f;
-    private const float HeaderTextTop = 24f;
+    private const float HeaderIconLeft = 44f;
+    private const float HeaderIconTop = 41f;
+    private const float HeaderTextLeft = 77f;
+    private const float HeaderTextTop = 32f;
     private const float ListTop = 66f;
     private const float ListRightInset = 34f;
     private const float ScrollbarRightInset = 9f;

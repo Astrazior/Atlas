@@ -24,15 +24,21 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float LabelTopOffset = 6f;
     private const float NameInputTop = 76f;
     private const float IconGridTop = 150f;
-    private const float HiddenToggleTop = 274f;
-    private const float DetailsTop = 306f;
+    private const float HiddenToggleTop = 266f;
+    private const float ActionButtonTop = 274f;
     private const float ContentRightInset = 28f;
+    private const float PanelWidth = 330f;
+    private const float PanelHeight = 334f;
+    private const float ButtonSize = 44f;
+    private const float SoloSaveButtonLeft = -ButtonSize * 0.5f;
+    private const float PairedSaveButtonLeft = -57f;
+    private const float PairedDeleteButtonLeft = 13f;
 
     private readonly AtlasTextInputBox _nameInput;
     private readonly AtlasToggleBox _hiddenToggle;
-    private readonly AtlasBareIconButton _saveButton;
-    private readonly AtlasBareIconButton _cancelButton;
-    private readonly AtlasBareIconButton? _deleteButton;
+    private readonly AtlasImageButton _saveButton;
+    private readonly AtlasImageButton _cancelButton;
+    private readonly AtlasImageButton? _deleteButton;
     private readonly List<UIElement> _editControls = [];
     private readonly Action _close;
     private readonly Action _changed;
@@ -56,8 +62,8 @@ public sealed class AtlasCustomPointEditor : UIElement
         _close = close;
         _changed = changed;
 
-        Width.Set(330f, 0f);
-        Height.Set(point is null ? 334f : 374f, 0f);
+        Width.Set(PanelWidth, 0f);
+        Height.Set(PanelHeight, 0f);
         HAlign = 0.5f;
         VAlign = 0.5f;
 
@@ -88,36 +94,35 @@ public sealed class AtlasCustomPointEditor : UIElement
 
         _hiddenToggle = new AtlasToggleBox(
             point?.Hidden ?? false,
-            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.HiddenToggle"));
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.HiddenToggle"),
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ShowToggle"));
         _hiddenToggle.Left.Set(ContentLeft, 0f);
         _hiddenToggle.Top.Set(HiddenToggleTop, 0f);
-        _hiddenToggle.Width.Set(120f, 0f);
-        _hiddenToggle.Height.Set(30f, 0f);
+        _hiddenToggle.Width.Set(44f, 0f);
+        _hiddenToggle.Height.Set(44f, 0f);
         Append(_hiddenToggle);
         _editControls.Add(_hiddenToggle);
 
-        Main.instance.LoadItem(ItemID.GoldCoin);
-        _saveButton = new AtlasBareIconButton(
-            () => TextureAssets.Item[ItemID.GoldCoin].Value,
+        _saveButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/save",
             () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Save"),
             Save);
-        _saveButton.Left.Set(-52f, 0.5f);
-        _saveButton.Top.Set(-45f, 1f);
-        _saveButton.Width.Set(34f, 0f);
-        _saveButton.Height.Set(34f, 0f);
+        _saveButton.Left.Set(point is null ? SoloSaveButtonLeft : PairedSaveButtonLeft, 0.5f);
+        _saveButton.Top.Set(ActionButtonTop, 0f);
+        _saveButton.Width.Set(ButtonSize, 0f);
+        _saveButton.Height.Set(ButtonSize, 0f);
         Append(_saveButton);
 
-        _cancelButton = new AtlasBareIconButton(
-            () => Main.Assets.Request<Texture2D>("Images/UI/SearchCancel").Value,
+        _cancelButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/cancel",
             () => Language.GetTextValue(_confirmDelete
                 ? "Mods.Atlas.UI.CustomPoints.CancelDelete"
                 : "Mods.Atlas.UI.CustomPoints.Cancel"),
-            Cancel,
-            AtlasTheme.DangerIcon);
-        _cancelButton.Left.Set(18f, 0.5f);
-        _cancelButton.Top.Set(-44f, 1f);
-        _cancelButton.Width.Set(32f, 0f);
-        _cancelButton.Height.Set(32f, 0f);
+            Cancel);
+        _cancelButton.Left.Set(-56f, 1f);
+        _cancelButton.Top.Set(11f, 0f);
+        _cancelButton.Width.Set(ButtonSize, 0f);
+        _cancelButton.Height.Set(ButtonSize, 0f);
         Append(_cancelButton);
 
         if (point is null)
@@ -125,18 +130,16 @@ public sealed class AtlasCustomPointEditor : UIElement
             return;
         }
 
-        Main.instance.LoadItem(ItemID.TrashCan);
-        _deleteButton = new AtlasBareIconButton(
-            () => TextureAssets.Item[ItemID.TrashCan].Value,
+        _deleteButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/delete",
             () => Language.GetTextValue(_confirmDelete
                 ? "Mods.Atlas.UI.CustomPoints.ConfirmDelete"
                 : "Mods.Atlas.UI.CustomPoints.Delete"),
-            Delete,
-            AtlasTheme.DangerIcon);
-        _deleteButton.Left.Set(58f, 0.5f);
-        _deleteButton.Top.Set(-45f, 1f);
-        _deleteButton.Width.Set(34f, 0f);
-        _deleteButton.Height.Set(34f, 0f);
+            Delete);
+        _deleteButton.Left.Set(PairedDeleteButtonLeft, 0.5f);
+        _deleteButton.Top.Set(ActionButtonTop, 0f);
+        _deleteButton.Width.Set(ButtonSize, 0f);
+        _deleteButton.Height.Set(ButtonSize, 0f);
         Append(_deleteButton);
     }
 
@@ -184,14 +187,6 @@ public sealed class AtlasCustomPointEditor : UIElement
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.CustomPoints.IconLabel"),
             new Vector2(bounds.X + ContentLeft, bounds.Y + 121f + LabelTopOffset),
-            AtlasTheme.InkDialogText,
-            0.58f);
-
-        var tile = _worldPosition.ToTileCoordinates();
-        DrawText(
-            spriteBatch,
-            Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Details", tile.X, tile.Y),
-            new Vector2(bounds.X + ContentLeft, bounds.Y + DetailsTop),
             AtlasTheme.InkDialogText,
             0.58f);
     }

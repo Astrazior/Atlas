@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.ID;
 using Terraria.Localization;
 using Terraria.UI;
 using Terraria.UI.Chat;
@@ -22,27 +21,24 @@ public sealed class AtlasDeathDeleteConfirmation : UIElement
         HAlign = 0.5f;
         VAlign = 0.5f;
 
-        Main.instance.LoadItem(ItemID.TrashCan);
-
-        var confirmButton = new AtlasBareIconButton(
-            () => TextureAssets.Item[ItemID.TrashCan].Value,
+        var confirmButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/delete",
             () => Language.GetTextValue("Mods.Atlas.UI.DeathPoints.ConfirmDelete"),
             confirm);
-        confirmButton.Left.Set(-43f, 0.5f);
-        confirmButton.Top.Set(-43f, 1f);
-        confirmButton.Width.Set(34f, 0f);
-        confirmButton.Height.Set(34f, 0f);
+        confirmButton.Left.Set(-50f, 0.5f);
+        confirmButton.Top.Set(-52f, 1f);
+        confirmButton.Width.Set(44f, 0f);
+        confirmButton.Height.Set(44f, 0f);
         Append(confirmButton);
 
-        var cancelButton = new AtlasBareIconButton(
-            () => Main.Assets.Request<Texture2D>("Images/UI/SearchCancel").Value,
+        var cancelButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/cancel",
             () => Language.GetTextValue("Mods.Atlas.UI.DeathPoints.CancelDelete"),
-            cancel,
-            AtlasTheme.DangerIcon);
-        cancelButton.Left.Set(9f, 0.5f);
-        cancelButton.Top.Set(-42f, 1f);
-        cancelButton.Width.Set(32f, 0f);
-        cancelButton.Height.Set(32f, 0f);
+            cancel);
+        cancelButton.Left.Set(8f, 0.5f);
+        cancelButton.Top.Set(-52f, 1f);
+        cancelButton.Width.Set(44f, 0f);
+        cancelButton.Height.Set(44f, 0f);
         Append(cancelButton);
     }
 

@@ -1,84 +1,33 @@
 using System;
-using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace Atlas.UI.Rendering;
 
 internal static class AtlasPanelRenderer
 {
-    private const int Frame = 4;
     private const string MenuPanelTexturePath = "Atlas/Assets/UI/Frames/menu_panel";
-    private const string TooltipPanelTexturePath = "Atlas/Assets/UI/Frames/tooltip_panel";
+    private const string ParchmentPanelTexturePath = "Atlas/Assets/UI/Frames/parchment_panel";
     private const string NameInputTexturePath = "Atlas/Assets/UI/Frames/name_input";
+    private const string SignboardTexturePath = "Atlas/Assets/UI/Frames/signboard";
 
-    private static readonly SliceInsets MenuSourceInsets = new(95, 116, 95, 88);
-    private static readonly SliceInsets MenuTargetInsets = new(28, 36, 28, 28);
-    private static readonly SliceInsets TooltipSourceInsets = new(88, 104, 88, 82);
-    private static readonly SliceInsets TooltipTargetInsets = new(20, 24, 20, 18);
-    private static readonly SliceInsets InputSourceInsets = new(126, 82, 126, 76);
-    private static readonly SliceInsets InputTargetInsets = new(24, 13, 24, 12);
-
-    private static void Draw(SpriteBatch spriteBatch, Rectangle bounds, Color background, Color border)
-    {
-        if (bounds.Width <= 0 || bounds.Height <= 0)
-        {
-            return;
-        }
-
-        var cut = Math.Clamp(Math.Min(bounds.Width, bounds.Height) / 8, 4, 8);
-
-        var shadow = bounds;
-        shadow.Offset(4, 5);
-        DrawChamfered(spriteBatch, shadow, cut, Color.Black * 0.34f);
-
-        DrawVerticalGradient(
-            spriteBatch,
-            bounds,
-            cut,
-            Color.Lerp(border, Color.White, 0.22f),
-            border,
-            Color.Lerp(border, Color.Black, 0.42f));
-
-        DrawBevel(spriteBatch, bounds, cut, border);
-
-        var inner = bounds;
-        inner.Inflate(-Frame, -Frame);
-        if (inner.Width <= 0 || inner.Height <= 0)
-        {
-            return;
-        }
-
-        DrawVerticalGradient(
-            spriteBatch,
-            inner,
-            Math.Max(2, cut - Frame),
-            Color.Lerp(background, Color.White, 0.06f),
-            background,
-            Color.Lerp(background, Color.Black, 0.17f));
-    }
+    private static readonly SliceInsets ParchmentSourceInsets = new(100, 82, 100, 78);
+    private static readonly SliceInsets ParchmentTargetInsets = new(24, 28, 24, 24);
 
     public static void DrawBronzePanel(SpriteBatch spriteBatch, Rectangle bounds)
     {
-        DrawFrame(spriteBatch, MenuPanelTexturePath, bounds, MenuSourceInsets, MenuTargetInsets);
+        DrawStatic(spriteBatch, MenuPanelTexturePath, bounds);
     }
 
     public static void DrawParchmentTooltip(SpriteBatch spriteBatch, Rectangle bounds)
     {
-        if (bounds.Height > 220 || bounds.Height > bounds.Width * 0.85f)
-        {
-            DrawFrame(spriteBatch, MenuPanelTexturePath, bounds, MenuSourceInsets, MenuTargetInsets);
-            return;
-        }
-
-        DrawFrame(spriteBatch, TooltipPanelTexturePath, bounds, TooltipSourceInsets, TooltipTargetInsets);
+        DrawFrame(spriteBatch, ParchmentPanelTexturePath, bounds, ParchmentSourceInsets, ParchmentTargetInsets);
     }
 
     public static void DrawNameInput(SpriteBatch spriteBatch, Rectangle bounds)
     {
-        DrawFrame(spriteBatch, NameInputTexturePath, bounds, InputSourceInsets, InputTargetInsets);
+        DrawStatic(spriteBatch, NameInputTexturePath, bounds);
     }
 
     public static void DrawBronzeInset(
@@ -86,79 +35,7 @@ internal static class AtlasPanelRenderer
         Rectangle bounds,
         bool highlighted)
     {
-        var border = highlighted
-            ? AtlasTheme.InsetBorderHighlighted
-            : AtlasTheme.InsetBorder;
-        var background = highlighted
-            ? AtlasTheme.InsetBackgroundHighlighted
-            : AtlasTheme.InsetBackground;
-
-        Draw(
-            spriteBatch,
-            bounds,
-            background,
-            border);
-    }
-
-    private static void DrawBevel(SpriteBatch spriteBatch, Rectangle bounds, int cut, Color border)
-    {
-        var pixel = TextureAssets.MagicPixel.Value;
-        var light = Color.Lerp(border, Color.White, 0.42f);
-        var dark = Color.Lerp(border, Color.Black, 0.62f);
-
-        for (var i = 0; i < Frame; i++)
-        {
-            var alpha = 0.52f * (1f - i / (float)Frame);
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(bounds.X + cut, bounds.Y + i, Math.Max(1, bounds.Width - cut * 2), 1),
-                light * alpha);
-            spriteBatch.Draw(
-                pixel,
-                new Rectangle(bounds.X + cut, bounds.Bottom - i - 1, Math.Max(1, bounds.Width - cut * 2), 1),
-                dark * alpha);
-        }
-    }
-
-    private static void DrawVerticalGradient(
-        SpriteBatch spriteBatch,
-        Rectangle bounds,
-        int cut,
-        Color top,
-        Color middle,
-        Color bottom)
-    {
-        for (var row = 0; row < bounds.Height; row++)
-        {
-            var progress = bounds.Height <= 1 ? 0f : row / (float)(bounds.Height - 1);
-            var color = progress < 0.5f
-                ? Color.Lerp(top, middle, progress * 2f)
-                : Color.Lerp(middle, bottom, (progress - 0.5f) * 2f);
-
-            var inset = 0;
-            if (row < cut)
-            {
-                inset = cut - row;
-            }
-            else if (row >= bounds.Height - cut)
-            {
-                inset = cut - (bounds.Height - row - 1);
-            }
-
-            var width = bounds.Width - inset * 2;
-            if (width > 0)
-            {
-                spriteBatch.Draw(
-                    TextureAssets.MagicPixel.Value,
-                    new Rectangle(bounds.X + inset, bounds.Y + row, width, 1),
-                    color);
-            }
-        }
-    }
-
-    private static void DrawChamfered(SpriteBatch spriteBatch, Rectangle bounds, int cut, Color color)
-    {
-        DrawVerticalGradient(spriteBatch, bounds, cut, color, color, color);
+        DrawStatic(spriteBatch, SignboardTexturePath, bounds, highlighted ? Color.White : new Color(232, 222, 205));
     }
 
     private static void DrawFrame(
@@ -213,6 +90,21 @@ internal static class AtlasPanelRenderer
                     Color.White);
             }
         }
+    }
+
+    private static void DrawStatic(SpriteBatch spriteBatch, string texturePath, Rectangle bounds)
+    {
+        DrawStatic(spriteBatch, texturePath, bounds, Color.White);
+    }
+
+    private static void DrawStatic(SpriteBatch spriteBatch, string texturePath, Rectangle bounds, Color color)
+    {
+        if (bounds.Width <= 0 || bounds.Height <= 0)
+        {
+            return;
+        }
+
+        spriteBatch.Draw(ModContent.Request<Texture2D>(texturePath).Value, bounds, color);
     }
 
     private readonly record struct SliceInsets(int Left, int Top, int Right, int Bottom);

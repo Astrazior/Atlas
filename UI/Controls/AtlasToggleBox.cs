@@ -1,25 +1,27 @@
 using System;
-using Atlas.UI.Rendering;
-using Atlas.UI.Styling;
+using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.GameContent;
+using Terraria.Audio;
+using Terraria.ID;
+using Terraria.ModLoader;
 using Terraria.UI;
-using Terraria.UI.Chat;
 
 namespace Atlas.UI.Controls;
 
 public sealed class AtlasToggleBox : UIElement
 {
     private readonly Func<string> _label;
+    private readonly Func<string> _activeLabel;
 
     public bool Value { get; set; }
 
-    public AtlasToggleBox(bool value, Func<string> label)
+    public AtlasToggleBox(bool value, Func<string> label, Func<string> activeLabel)
     {
         Value = value;
         _label = label;
+        _activeLabel = activeLabel;
         OnLeftClick += Toggle;
     }
 
@@ -32,35 +34,41 @@ public sealed class AtlasToggleBox : UIElement
         }
     }
 
+    public override void MouseOver(UIMouseEvent evt)
+    {
+        base.MouseOver(evt);
+        SoundEngine.PlaySound(SoundID.MenuTick);
+    }
+
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         var bounds = GetDimensions().ToRectangle();
-        var box = new Rectangle(bounds.X, bounds.Y + 2, 22, 22);
-        AtlasPanelRenderer.DrawBronzeInset(spriteBatch, box, IsMouseHovering);
+        var texturePath = Value
+            ? "Atlas/Assets/UI/Buttons/hidden"
+            : "Atlas/Assets/UI/Buttons/view";
+        var texture = ModContent.Request<Texture2D>(texturePath).Value;
+        var scale = IsMouseHovering ? 1.06f : 1f;
 
-        if (Value)
-        {
-            var pixel = TextureAssets.MagicPixel.Value;
-            spriteBatch.Draw(pixel, new Rectangle(box.X + 5, box.Y + 10, 5, 5), AtlasTheme.HighlightPulseInner);
-            spriteBatch.Draw(pixel, new Rectangle(box.X + 9, box.Y + 7, 5, 8), AtlasTheme.HighlightPulseInner);
-            spriteBatch.Draw(pixel, new Rectangle(box.X + 13, box.Y + 5, 5, 11), AtlasTheme.HighlightPulseInner);
-        }
-
-        ChatManager.DrawColorCodedString(
-            spriteBatch,
-            FontAssets.MouseText.Value,
-            _label(),
-            new Vector2(bounds.X + 31f, bounds.Y + 1f),
-            AtlasTheme.RowTitleText,
+        spriteBatch.Draw(
+            texture,
+            bounds.Center.ToVector2(),
+            null,
+            Color.White,
             0f,
-            Vector2.Zero,
-            new Vector2(0.68f),
-            -1f,
-            true);
+            texture.Size() * 0.5f,
+            new Vector2(bounds.Width / (float)texture.Width, bounds.Height / (float)texture.Height) * scale,
+            SpriteEffects.None,
+            0f);
+
+        if (IsMouseHovering)
+        {
+            AtlasPaperTooltip.Request(Value ? _activeLabel() : _label());
+        }
     }
 
     private void Toggle(UIMouseEvent evt, UIElement listeningElement)
     {
         Value = !Value;
+        SoundEngine.PlaySound(SoundID.MenuOpen);
     }
 }

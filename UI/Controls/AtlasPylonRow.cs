@@ -23,7 +23,7 @@ public sealed class AtlasPylonRow : UIElement
     {
         _info = info;
         Width.Set(0f, 1f);
-        Height.Set(54f, 0f);
+        Height.Set(58f, 0f);
         OnLeftClick += FocusPylon;
     }
 

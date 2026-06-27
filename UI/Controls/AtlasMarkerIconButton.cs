@@ -1,10 +1,9 @@
 using System;
 using Atlas.UI.Rendering;
-using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.GameContent;
+using Terraria.ModLoader;
 using Terraria.UI;
 
 namespace Atlas.UI.Controls;
@@ -36,14 +35,12 @@ public sealed class AtlasMarkerIconButton : UIElement
     {
         var bounds = GetDimensions().ToRectangle();
         var selected = _selectedIconKey() == _iconKey;
-        var border = selected || IsMouseHovering
-            ? AtlasTheme.InsetBorderHighlighted
-            : AtlasTheme.InsetBorder;
-        var pixel = TextureAssets.MagicPixel.Value;
+        var texture = ModContent.Request<Texture2D>("Atlas/Assets/UI/Frames/slot").Value;
+        var color = selected || IsMouseHovering
+            ? Color.White
+            : new Color(232, 222, 205);
 
-        spriteBatch.Draw(pixel, bounds, Color.Black * 0.45f);
-        spriteBatch.Draw(pixel, new Rectangle(bounds.X + 2, bounds.Y + 2, bounds.Width - 4, bounds.Height - 4), border);
-        spriteBatch.Draw(pixel, new Rectangle(bounds.X + 4, bounds.Y + 4, bounds.Width - 8, bounds.Height - 8), Color.White * 0.1f);
+        spriteBatch.Draw(texture, bounds, color);
         AtlasCustomMarkerIconRenderer.Draw(spriteBatch, _iconKey, bounds.Center.ToVector2(), bounds.Width - 6f);
     }
 
