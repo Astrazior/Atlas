@@ -36,7 +36,6 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float ToolPanelWidth = 144f;
 
     private readonly UIList _entryList;
-    private readonly UIScrollbar _scrollbar;
     private readonly UIText _emptyText;
     private readonly Action _requestDeleteDeathPoint;
     private readonly Action<AtlasCustomPointInfo> _requestEditCustomPoint;
@@ -66,20 +65,22 @@ public sealed class AtlasNavigationPanel : UIElement
         _entryList.Height.Set(-ListBottomInset, 1f);
         Append(_entryList);
 
-        _scrollbar = new AtlasScrollbar();
-        _scrollbar.Left.Set(-(ScrollbarRightInset + ToolPanelWidth), 1f);
-        _scrollbar.Top.Set(ListTop, 0f);
-        _scrollbar.Width.Set(20f, 0f);
-        _scrollbar.Height.Set(-ListBottomInset, 1f);
-        Append(_scrollbar);
-        _entryList.SetScrollbar(_scrollbar);
+        UIScrollbar scrollbar = new AtlasScrollbar();
+        scrollbar.Left.Set(-(ScrollbarRightInset + ToolPanelWidth), 1f);
+        scrollbar.Top.Set(ListTop, 0f);
+        scrollbar.Width.Set(20f, 0f);
+        scrollbar.Height.Set(-ListBottomInset, 1f);
+        Append(scrollbar);
+        _entryList.SetScrollbar(scrollbar);
 
         _emptyText = new UIText(string.Empty, 0.82f)
         {
             TextColor = AtlasTheme.EmptyText,
-            HAlign = 0.5f
+            TextOriginX = 0.5f
         };
+        _emptyText.Left.Set(ContentLeft, 0f);
         _emptyText.Top.Set(EmptyTextTop, 0f);
+        _emptyText.Width.Set(-(ContentLeft + ListRightInset + ToolPanelWidth), 1f);
 
         Refresh(force: true);
     }
@@ -255,8 +256,8 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private static void DrawFavoriteHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
     {
-        const string TexturePath = "Images/UI/Bestiary/Icon_Rank_Light";
-        var icon = Main.Assets.Request<Texture2D>(TexturePath).Value;
+        const string texturePath = "Images/UI/Bestiary/Icon_Rank_Light";
+        var icon = Main.Assets.Request<Texture2D>(texturePath).Value;
         var scale = MathF.Min(32f / icon.Width, 32f / icon.Height);
 
         spriteBatch.Draw(
@@ -415,13 +416,8 @@ public sealed class AtlasNavigationPanel : UIElement
             return false;
         }
 
-        foreach (var playerPoint in AtlasPlayerPointResolver.Resolve())
+        foreach (var playerPoint in AtlasPlayerPointResolver.Resolve().Where(playerPoint => playerPoint.Kind == kind))
         {
-            if (playerPoint.Kind != kind)
-            {
-                continue;
-            }
-
             point = playerPoint;
             return true;
         }
@@ -442,15 +438,10 @@ public sealed class AtlasNavigationPanel : UIElement
             return false;
         }
 
-        foreach (var candidate in AtlasPylonResolver.Resolve())
+        foreach (var candidate in AtlasPylonResolver.Resolve().Where(candidate => (int)candidate.PylonType == pylonType
+                     && candidate.TilePosition.X == tileX
+                     && candidate.TilePosition.Y == tileY))
         {
-            if ((int)candidate.PylonType != pylonType
-                || candidate.TilePosition.X != tileX
-                || candidate.TilePosition.Y != tileY)
-            {
-                continue;
-            }
-
             pylon = candidate;
             return true;
         }
@@ -463,22 +454,17 @@ public sealed class AtlasNavigationPanel : UIElement
     {
         if (!int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
         {
-            point = default;
+            point = null;
             return false;
         }
 
-        foreach (var customPoint in AtlasCustomPointSystem.GetPoints())
+        foreach (var customPoint in AtlasCustomPointSystem.GetPoints().Where(customPoint => customPoint.Id == id))
         {
-            if (customPoint.Id != id)
-            {
-                continue;
-            }
-
             point = customPoint;
             return true;
         }
 
-        point = default;
+        point = null;
         return false;
     }
 
@@ -575,7 +561,7 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void RefreshCustomPoints(bool force)
     {
-        var version = Systems.AtlasCustomPointSystem.Version;
+        var version = AtlasCustomPointSystem.Version;
         if (!force && version == _shownCustomPointsVersion)
         {
             return;

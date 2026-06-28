@@ -411,8 +411,8 @@ public sealed class AtlasMapUIState : UIState
 
     private static void DrawFavoriteCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
     {
-        const string TexturePath = "Images/UI/Bestiary/Icon_Rank_Light";
-        var icon = Main.Assets.Request<Texture2D>(TexturePath).Value;
+        const string texturePath = "Images/UI/Bestiary/Icon_Rank_Light";
+        var icon = Main.Assets.Request<Texture2D>(texturePath).Value;
         var center = new Vector2(bounds.X + 20f, bounds.Y + 18f);
         var iconScale = MathF.Min(27f / icon.Width, 27f / icon.Height);
 

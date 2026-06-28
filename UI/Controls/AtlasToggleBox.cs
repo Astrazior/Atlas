@@ -13,7 +13,7 @@ public sealed class AtlasToggleBox : UIElement
     private readonly Func<string> _label;
     private readonly Func<string> _activeLabel;
 
-    public bool Value { get; set; }
+    public bool Value { get; private set; }
 
     public AtlasToggleBox(bool value, Func<string> label, Func<string> activeLabel)
     {

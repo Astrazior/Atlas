@@ -38,7 +38,6 @@ public sealed class AtlasCustomPointEditor : UIElement
     private readonly AtlasTextInputBox _nameInput;
     private readonly AtlasToggleBox _hiddenToggle;
     private readonly AtlasImageButton _saveButton;
-    private readonly AtlasImageButton _cancelButton;
     private readonly AtlasImageButton? _deleteButton;
     private readonly List<UIElement> _editControls = [];
     private readonly Action _close;
@@ -81,12 +80,13 @@ public sealed class AtlasCustomPointEditor : UIElement
         for (var i = 0; i < AtlasCustomMarkerIconCatalog.Icons.Length; i++)
         {
             var icon = AtlasCustomMarkerIconCatalog.Icons[i];
+            var row = i / 7;
             var iconButton = new AtlasMarkerIconButton(
                 icon.Key,
                 () => _selectedIconKey,
                 key => _selectedIconKey = key);
             iconButton.Left.Set(ContentLeft + i % 7 * 40f, 0f);
-            iconButton.Top.Set(IconGridTop + i / 7 * 38f, 0f);
+            iconButton.Top.Set(IconGridTop + row * 38f, 0f);
             iconButton.Width.Set(32f, 0f);
             iconButton.Height.Set(32f, 0f);
             Append(iconButton);
@@ -115,17 +115,17 @@ public sealed class AtlasCustomPointEditor : UIElement
         _saveButton.Height.Set(ButtonSize, 0f);
         Append(_saveButton);
 
-        _cancelButton = new AtlasImageButton(
+        var cancelButton = new AtlasImageButton(
             "Atlas/Assets/UI/Buttons/cancel",
             () => Language.GetTextValue(_confirmDelete
                 ? "Mods.Atlas.UI.CustomPoints.CancelDelete"
                 : "Mods.Atlas.UI.CustomPoints.Cancel"),
             Cancel);
-        _cancelButton.Left.Set(-56f, 1f);
-        _cancelButton.Top.Set(11f, 0f);
-        _cancelButton.Width.Set(ButtonSize, 0f);
-        _cancelButton.Height.Set(ButtonSize, 0f);
-        Append(_cancelButton);
+        cancelButton.Left.Set(-56f, 1f);
+        cancelButton.Top.Set(11f, 0f);
+        cancelButton.Width.Set(ButtonSize, 0f);
+        cancelButton.Height.Set(ButtonSize, 0f);
+        Append(cancelButton);
 
         if (point is null)
         {

@@ -8,7 +8,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.ID;
 using Terraria.UI;
 
 namespace Atlas.UI.Controls;
@@ -69,12 +68,10 @@ public sealed class AtlasNpcRow : UIElement
         var favoriteTarget = AtlasFavoriteTargetFactory.CreateTownNpc(npc.type);
         AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
 
-        if (IsMouseHovering)
+        if (!IsMouseHovering) return;
+        if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
         {
-            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
-            {
-                AtlasNpcTooltip.Request(_npcId);
-            }
+            AtlasNpcTooltip.Request(_npcId);
         }
     }
 

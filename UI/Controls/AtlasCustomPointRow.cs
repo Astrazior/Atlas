@@ -71,12 +71,10 @@ public sealed class AtlasCustomPointRow : UIElement
         var favoriteTarget = AtlasFavoriteTargetFactory.CreateCustomPoint(_info.Id);
         AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
 
-        if (IsMouseHovering)
+        if (!IsMouseHovering) return;
+        if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
         {
-            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
-            {
-                AtlasPaperTooltip.Request(Language.GetTextValue("Mods.Atlas.UI.CustomPoints.RowTooltip"));
-            }
+            AtlasPaperTooltip.Request(Language.GetTextValue("Mods.Atlas.UI.CustomPoints.RowTooltip"));
         }
     }
 

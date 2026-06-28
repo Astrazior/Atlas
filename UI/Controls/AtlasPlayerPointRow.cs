@@ -10,7 +10,6 @@ using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
@@ -174,7 +173,7 @@ public sealed class AtlasPlayerPointRow : UIElement
         }
         catch (Exception exception)
         {
-            ModContent.GetInstance<global::Atlas.Atlas>().Logger.Debug(
+            ModContent.GetInstance<Atlas>().Logger.Debug(
                 "Failed to draw Atlas player point texture asset.",
                 exception);
             return false;

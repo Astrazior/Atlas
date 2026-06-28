@@ -12,25 +12,18 @@ using Terraria.UI;
 
 namespace Atlas.UI.Controls;
 
-public sealed class AtlasTextInputBox : UIElement
+public sealed class AtlasTextInputBox(string text, Func<string> placeholder) : UIElement
 {
     private const int MaxLength = 40;
     private const float TextLeftPadding = 18f;
     private const float TextTopPadding = 10f;
     private const float TextRightPadding = 18f;
 
-    private readonly Func<string> _placeholder;
     private bool _focused;
     private int _textBlinkerCount;
     private int _textBlinkerState;
 
-    public string Text { get; set; }
-
-    public AtlasTextInputBox(string text, Func<string> placeholder)
-    {
-        Text = text;
-        _placeholder = placeholder;
-    }
+    public string Text { get; private set; } = text;
 
     public override void LeftClick(UIMouseEvent evt)
     {
@@ -86,7 +79,7 @@ public sealed class AtlasTextInputBox : UIElement
             }
         }
 
-        var text = Text.Length == 0 && !_focused ? _placeholder() : Text;
+        var text = Text.Length == 0 && !_focused ? placeholder() : Text;
         if (_focused && _textBlinkerState == 1)
         {
             text += "|";
@@ -94,7 +87,7 @@ public sealed class AtlasTextInputBox : UIElement
 
         var color = Text.Length == 0 && !_focused ? AtlasTheme.RowSecondaryText : AtlasTheme.RowTitleText;
         var font = FontAssets.MouseText.Value;
-        var scale = 0.72f;
+        const float scale = 0.72f;
         text = TrimToWidth(font, text, scale, bounds.Width - TextLeftPadding - TextRightPadding);
 
         Utils.DrawBorderString(

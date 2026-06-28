@@ -49,9 +49,7 @@ public static class AtlasMapFocusMarkerController
         var progress = 1f - _timeLeft / (float)LifetimeFrames;
         var fade = MathHelper.Clamp((1f - progress) * 1.35f, 0f, 1f);
         var pulse = 0.5f + 0.5f * MathF.Sin(progress * MathHelper.TwoPi * 2.25f);
-
-        // Важно: здесь нет DrawLine, окружностей, радиальных сегментов, поворотов и масштабирования линий.
-        // Маркер собран только из коротких горизонтальных MagicPixel-прямоугольников в форме ромба.
+        
         var outerRadius = 19 + (int)MathF.Round(5f * pulse);
         var innerRadius = 10 + (int)MathF.Round(2f * pulse);
 
