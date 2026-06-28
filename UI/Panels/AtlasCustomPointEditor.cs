@@ -27,8 +27,8 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float HiddenToggleTop = 266f;
     private const float ActionButtonTop = 274f;
     private const float ContentRightInset = 28f;
-    private const float PanelWidth = 330f;
-    private const float PanelHeight = 334f;
+    private const float PanelWidth = 384f;
+    private const float PanelHeight = 480f;
     private const float ButtonSize = 44f;
     private const float SoloSaveButtonLeft = -ButtonSize * 0.5f;
     private const float PairedSaveButtonLeft = -57f;

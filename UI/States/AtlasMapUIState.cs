@@ -28,12 +28,12 @@ public sealed class AtlasMapUIState : UIState
     private const float AtlasButtonOpenHeight = 48f;
     private const float PanelLeft = ToolbarLeft + ButtonSize + 12f;
     private const float PanelTop = ToolbarTop;
-    private const float PanelWidth = 318f;
-    private const float PanelHeight = 470f;
-    private const float CategoryTabTop = PanelTop - 18f;
-    private const float CategoryTabSpacing = 39f;
-    private const float LeftCategoryTabsLeft = PanelLeft + 18f;
-    private const float RightCategoryTabsLeft = PanelLeft + 188f;
+    private const float PanelWidth = 528f;
+    private const float PanelHeight = 480f;
+    private const float CategoryTabTop = PanelTop - 22f;
+    private const float CategoryTabSpacing = 43f;
+    private const float LeftCategoryTabsLeft = PanelLeft + 33f;
+    private const float RightCategoryTabsLeft = PanelLeft + 225f;
 
     private AtlasBareIconButton? _atlasButton;
     private AtlasNavigationPanel? _navigationPanel;

@@ -33,6 +33,7 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float ScrollbarRightInset = 32f;
     private const float EmptyTextTop = 125f;
     private const float ListBottomInset = 104f;
+    private const float ToolPanelWidth = 144f;
 
     private readonly UIList _entryList;
     private readonly UIScrollbar _scrollbar;
@@ -61,12 +62,12 @@ public sealed class AtlasNavigationPanel : UIElement
         };
         _entryList.Left.Set(ContentLeft, 0f);
         _entryList.Top.Set(ListTop, 0f);
-        _entryList.Width.Set(-(ContentLeft + ListRightInset), 1f);
+        _entryList.Width.Set(-(ContentLeft + ListRightInset + ToolPanelWidth), 1f);
         _entryList.Height.Set(-ListBottomInset, 1f);
         Append(_entryList);
 
         _scrollbar = new AtlasScrollbar();
-        _scrollbar.Left.Set(-ScrollbarRightInset, 1f);
+        _scrollbar.Left.Set(-(ScrollbarRightInset + ToolPanelWidth), 1f);
         _scrollbar.Top.Set(ListTop, 0f);
         _scrollbar.Width.Set(20f, 0f);
         _scrollbar.Height.Set(-ListBottomInset, 1f);
