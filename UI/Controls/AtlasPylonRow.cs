@@ -103,6 +103,6 @@ public sealed class AtlasPylonRow : UIElement
             return;
         }
 
-        AtlasMapFocusController.Focus(_info.WorldPosition);
+        AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.DisplayName);
     }
 }

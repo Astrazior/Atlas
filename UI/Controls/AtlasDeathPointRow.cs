@@ -138,7 +138,9 @@ public sealed class AtlasDeathPointRow : UIElement
 
         if (Main.LocalPlayer.showLastDeath)
         {
-            AtlasMapFocusController.Focus(Main.LocalPlayer.lastDeathPostion);
+            AtlasMapFocusController.HandlePointClick(
+                Main.LocalPlayer.lastDeathPostion,
+                Language.GetTextValue("Mods.Atlas.UI.DeathPoints.LastDeath"));
         }
     }
 

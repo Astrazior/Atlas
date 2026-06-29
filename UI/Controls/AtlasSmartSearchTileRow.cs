@@ -143,6 +143,6 @@ public sealed class AtlasSmartSearchTileRow : UIElement
 
     private void FocusTile(UIMouseEvent evt, UIElement listeningElement)
     {
-        AtlasMapFocusController.Focus(_info.WorldPosition);
+        AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.DisplayName);
     }
 }

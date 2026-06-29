@@ -14,7 +14,21 @@ UI: {
 		Empty: No tiles found.
 		Scanning: Scanning revealed map...
 		Details: Found: {0} • nearest: {1}, {2} • {3} tiles
-		RowTooltip: Left click: focus map on the nearest matching tile
+		RowTooltip:
+			'''
+			Left click: focus map on the nearest matching tile
+			Shift+Left click: navigate to the nearest matching tile
+			'''
+	}
+
+	NavigationArrow: {
+		Distance: "{0} tiles"
+		PanelInactiveTitle: Route
+		PanelInactiveHintLine1: Shift+Click
+		PanelInactiveHintLine2: on a marker
+		PanelActiveTitle: Tracked
+		PanelActiveHint: Shift+Click: off
+		PanelActiveClear: CLEAR
 	}
 
 	Favorites: {
@@ -32,6 +46,7 @@ UI: {
 		RowTooltip:
 			'''
 			Left click: focus map
+			Shift+Left click: navigate to this point
 			Right click: delete
 			'''
 		JustNow: just now
@@ -57,14 +72,22 @@ UI: {
 		ReturnPortalHome: Return portal: home
 		ReturnPortalOriginal: Return portal: original location
 		Details: Coordinates: {0}, {1}
-		RowTooltip: Left click: focus map on this point
+		RowTooltip:
+			'''
+			Left click: focus map on this point
+			Shift+Left click: navigate to this point
+			'''
 	}
 
 	Pylons: {
 		Title: Pylons
 		Empty: No placed pylons are currently available.
 		Details: Coordinates: {0}, {1}
-		RowTooltip: Left click: focus map on this pylon
+		RowTooltip:
+			'''
+			Left click: focus map on this pylon
+			Shift+Left click: navigate to this pylon
+			'''
 
 		Types: {
 			SurfacePurity: Forest Pylon
@@ -97,6 +120,7 @@ UI: {
 		RowTooltip:
 			'''
 			Left click: focus map
+			Shift+Left click: navigate to this marker
 			Right click: edit
 			'''
 		Save: Save marker

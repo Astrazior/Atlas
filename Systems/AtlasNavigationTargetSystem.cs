@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using Atlas.UI.Styling;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Graphics;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.Localization;
+using Terraria.ModLoader;
+using Terraria.UI;
+
+namespace Atlas.Systems;
+
+public sealed class AtlasNavigationTargetSystem : ModSystem
+{
+    private const string ArrowTexturePath = "Atlas/Assets/UI/Frames/arrow";
+    private const float TileSize = 16f;
+    private const float AutoClearDistanceTiles = 8f;
+    private const float SameTargetDistancePixels = 8f;
+    private const float EdgePadding = 74f;
+    private const float VisibleTargetPadding = 42f;
+    private const float MaxArrowSize = 48f;
+
+    private static Vector2 _worldPosition;
+    private static string _displayName = string.Empty;
+
+    public static bool Active { get; private set; }
+    public static Vector2 WorldPosition => _worldPosition;
+    public static string DisplayName => _displayName;
+
+    public static void Toggle(Vector2 worldPosition, string displayName)
+    {
+        if (Active
+            && string.Equals(_displayName, displayName, StringComparison.Ordinal)
+            && Vector2.DistanceSquared(_worldPosition, worldPosition)
+            <= SameTargetDistancePixels * SameTargetDistancePixels)
+        {
+            Clear();
+            return;
+        }
+
+        _worldPosition = worldPosition;
+        _displayName = displayName;
+        Active = true;
+    }
+
+    public static void Clear()
+    {
+        Active = false;
+        _displayName = string.Empty;
+        _worldPosition = Vector2.Zero;
+    }
+
+    public static int GetDistanceTiles(Vector2 worldPosition)
+    {
+        return Math.Max(0, (int)MathF.Round(Vector2.Distance(worldPosition, _worldPosition) / TileSize));
+    }
+
+    public override void PostUpdateEverything()
+    {
+        if (!Active || Main.gameMenu)
+        {
+            return;
+        }
+
+        var player = Main.LocalPlayer;
+        if (!player.active
+            || Vector2.DistanceSquared(player.Center, _worldPosition)
+            <= MathF.Pow(AutoClearDistanceTiles * TileSize, 2f))
+        {
+            Clear();
+        }
+    }
+
+    public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
+    {
+        var mouseTextIndex = layers.FindIndex(static layer => layer.Name.Equals(
+            "Vanilla: Mouse Text",
+            StringComparison.Ordinal));
+        if (mouseTextIndex < 0)
+        {
+            return;
+        }
+
+        layers.Insert(mouseTextIndex, new LegacyGameInterfaceLayer(
+            "Atlas: Navigation Arrow",
+            DrawNavigationArrow,
+            InterfaceScaleType.UI));
+    }
+
+    public override void OnWorldUnload()
+    {
+        Clear();
+    }
+
+    public override void Unload()
+    {
+        Clear();
+    }
+
+    private static bool DrawNavigationArrow()
+    {
+        if (!Active || Main.gameMenu || Main.mapFullscreen)
+        {
+            return true;
+        }
+
+        var player = Main.LocalPlayer;
+        if (!player.active)
+        {
+            return true;
+        }
+
+        var direction = _worldPosition - player.Center;
+        if (direction.LengthSquared() <= 0.01f)
+        {
+            return true;
+        }
+
+        direction.Normalize();
+
+        var targetScreenPosition = _worldPosition - Main.screenPosition;
+        var visibleTarget = IsOnScreen(targetScreenPosition);
+        var arrowPosition = visibleTarget
+            ? targetScreenPosition - direction * VisibleTargetPadding
+            : GetScreenEdgePosition(direction);
+
+        DrawArrow(Main.spriteBatch, arrowPosition, direction);
+        DrawTargetLabel(Main.spriteBatch, arrowPosition, player.Center);
+        return true;
+    }
+
+    private static bool IsOnScreen(Vector2 screenPosition)
+    {
+        return screenPosition is { X: >= EdgePadding, Y: >= EdgePadding }
+               && screenPosition.X <= Main.screenWidth - EdgePadding
+               && screenPosition.Y <= Main.screenHeight - EdgePadding;
+    }
+
+    private static Vector2 GetScreenEdgePosition(Vector2 direction)
+    {
+        var center = new Vector2(Main.screenWidth * 0.5f, Main.screenHeight * 0.5f);
+        var halfWidth = Math.Max(1f, Main.screenWidth * 0.5f - EdgePadding);
+        var halfHeight = Math.Max(1f, Main.screenHeight * 0.5f - EdgePadding);
+        var scaleX = direction.X == 0f ? float.MaxValue : halfWidth / MathF.Abs(direction.X);
+        var scaleY = direction.Y == 0f ? float.MaxValue : halfHeight / MathF.Abs(direction.Y);
+        return center + direction * Math.Min(scaleX, scaleY);
+    }
+
+    private static void DrawArrow(SpriteBatch spriteBatch, Vector2 position, Vector2 direction)
+    {
+        var texture = ModContent.Request<Texture2D>(ArrowTexturePath).Value;
+        var scale = MathF.Min(MaxArrowSize / texture.Width, MaxArrowSize / texture.Height);
+        spriteBatch.Draw(
+            texture,
+            position,
+            null,
+            Color.White,
+            direction.ToRotation(),
+            texture.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+    }
+
+    private static void DrawTargetLabel(SpriteBatch spriteBatch, Vector2 arrowPosition, Vector2 playerCenter)
+    {
+        var distanceTiles = GetDistanceTiles(playerCenter);
+        var distanceText = Language.GetTextValue("Mods.Atlas.UI.NavigationArrow.Distance", distanceTiles);
+        var font = FontAssets.MouseText.Value;
+        const float scale = 0.7f;
+        const float maxWidth = 240f;
+
+        var targetText = TrimToWidth(font, _displayName, scale, maxWidth);
+        var targetSize = font.MeasureString(targetText) * scale;
+        var distanceSize = font.MeasureString(distanceText) * scale;
+        var textWidth = MathF.Max(targetSize.X, distanceSize.X);
+        var textHeight = targetSize.Y + distanceSize.Y + 2f;
+        var position = new Vector2(
+            arrowPosition.X - textWidth * 0.5f,
+            arrowPosition.Y + MaxArrowSize * 0.45f);
+
+        if (position.Y + textHeight > Main.screenHeight - 12f)
+        {
+            position.Y = arrowPosition.Y - MaxArrowSize * 0.85f - textHeight;
+        }
+
+        position.X = MathHelper.Clamp(position.X, 12f, Main.screenWidth - textWidth - 12f);
+
+        Utils.DrawBorderString(
+            spriteBatch,
+            targetText,
+            position,
+            AtlasTheme.RowTitleText,
+            scale);
+
+        Utils.DrawBorderString(
+            spriteBatch,
+            distanceText,
+            new Vector2(position.X + (textWidth - distanceSize.X) * 0.5f, position.Y + targetSize.Y + 2f),
+            AtlasTheme.RowSecondaryText,
+            scale);
+    }
+
+    private static string TrimToWidth(DynamicSpriteFont font, string text, float scale, float maxWidth)
+    {
+        if (font.MeasureString(text).X * scale <= maxWidth)
+        {
+            return text;
+        }
+
+        while (text.Length > 0 && font.MeasureString(text + "...").X * scale > maxWidth)
+        {
+            text = text[..^1];
+        }
+
+        return text + "...";
+    }
+}

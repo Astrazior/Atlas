@@ -90,7 +90,7 @@ public sealed class AtlasCustomPointRow : UIElement
 
         if (!_info.Hidden)
         {
-            AtlasMapFocusController.Focus(_info.WorldPosition);
+            AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.Name);
         }
     }
 

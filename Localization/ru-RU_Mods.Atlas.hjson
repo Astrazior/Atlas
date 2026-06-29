@@ -14,7 +14,21 @@ UI: {
 		Empty: Ничего не найдено.
 		Scanning: Сканирование открытой карты...
 		Details: Найдено: {0} • ближайшее: {1}, {2} • {3} блоков
-		RowTooltip: ЛКМ: перевести карту к ближайшему найденному tile
+		RowTooltip:
+			'''
+			ЛКМ: перевести карту к ближайшему найденному tile
+			Shift+ЛКМ: вести к ближайшему найденному tile
+			'''
+	}
+
+	NavigationArrow: {
+		Distance: "{0} блоков"
+		PanelInactiveTitle: Маршрут
+		PanelInactiveHintLine1: Shift+ЛКМ
+		PanelInactiveHintLine2: по метке
+		PanelActiveTitle: Отслеживается
+		PanelActiveHint: Shift+ЛКМ: сброс
+		PanelActiveClear: СБРОС
 	}
 
 	Favorites: {
@@ -32,6 +46,7 @@ UI: {
 		RowTooltip:
 			'''
 			ЛКМ: перевести карту
+			Shift+ЛКМ: вести к точке
 			ПКМ: удалить
 			'''
 		JustNow: только что
@@ -57,14 +72,22 @@ UI: {
 		ReturnPortalHome: Портал возврата: дом
 		ReturnPortalOriginal: Портал возврата: место использования
 		Details: Координаты: {0}, {1}
-		RowTooltip: ЛКМ: перевести карту к этой точке
+		RowTooltip:
+			'''
+			ЛКМ: перевести карту к этой точке
+			Shift+ЛКМ: вести к этой точке
+			'''
 	}
 
 	Pylons: {
 		Title: Пилоны
 		Empty: В мире сейчас нет установленных пилонов.
 		Details: Координаты: {0}, {1}
-		RowTooltip: ЛКМ: перевести карту к пилону
+		RowTooltip:
+			'''
+			ЛКМ: перевести карту к пилону
+			Shift+ЛКМ: вести к пилону
+			'''
 
 		Types: {
 			SurfacePurity: Лесной пилон
@@ -97,6 +120,7 @@ UI: {
 		RowTooltip:
 			'''
 			ЛКМ: перевести карту
+			Shift+ЛКМ: вести к метке
 			ПКМ: изменить
 			'''
 		Save: Сохранить метку

@@ -24,12 +24,16 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float LabelTopOffset = 6f;
     private const float NameInputTop = 76f;
     private const float IconGridTop = 150f;
-    private const float HiddenToggleTop = 266f;
-    private const float ActionButtonTop = 274f;
+    private const float HiddenToggleTop = 318f;
+    private const float ActionButtonTop = 414f;
     private const float ContentRightInset = 28f;
     private const float PanelWidth = 384f;
     private const float PanelHeight = 480f;
     private const float ButtonSize = 44f;
+    private const float MarkerIconButtonSize = 42f;
+    private const float MarkerIconColumnSpacing = 45f;
+    private const float MarkerIconRowSpacing = 44f;
+    private const int MarkerIconGridColumns = 7;
     private const float SoloSaveButtonLeft = -ButtonSize * 0.5f;
     private const float PairedSaveButtonLeft = -57f;
     private const float PairedDeleteButtonLeft = 13f;
@@ -80,15 +84,15 @@ public sealed class AtlasCustomPointEditor : UIElement
         for (var i = 0; i < AtlasCustomMarkerIconCatalog.Icons.Length; i++)
         {
             var icon = AtlasCustomMarkerIconCatalog.Icons[i];
-            var row = i / 7;
+            var row = i / MarkerIconGridColumns;
             var iconButton = new AtlasMarkerIconButton(
                 icon.Key,
                 () => _selectedIconKey,
                 key => _selectedIconKey = key);
-            iconButton.Left.Set(ContentLeft + i % 7 * 40f, 0f);
-            iconButton.Top.Set(IconGridTop + row * 38f, 0f);
-            iconButton.Width.Set(32f, 0f);
-            iconButton.Height.Set(32f, 0f);
+            iconButton.Left.Set(ContentLeft + i % MarkerIconGridColumns * MarkerIconColumnSpacing, 0f);
+            iconButton.Top.Set(IconGridTop + row * MarkerIconRowSpacing, 0f);
+            iconButton.Width.Set(MarkerIconButtonSize, 0f);
+            iconButton.Height.Set(MarkerIconButtonSize, 0f);
             Append(iconButton);
             _editControls.Add(iconButton);
         }

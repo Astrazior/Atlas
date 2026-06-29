@@ -10,6 +10,7 @@ using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Graphics;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -38,6 +39,12 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float EmptyTextTop = 125f;
     private const float ListBottomInset = 104f;
     private const float ToolPanelWidth = 144f;
+    private const float RouteStatusBottomInset = 18f;
+    private const float RouteStatusLeftPadding = 30f;
+    private const float RouteStatusRightPadding = 6f;
+    private const float RouteStatusHeight = 148f;
+    private const float RouteStatusLineHeight = 32f;
+    private const float RouteStatusTextScale = 1f;
 
     private readonly UIList _entryList;
     private readonly UIScrollbar _scrollbar;
@@ -183,8 +190,15 @@ public sealed class AtlasNavigationPanel : UIElement
             return;
         }
 
+        TryHandleRouteStatusPressed();
         Main.LocalPlayer.mouseInterface = true;
         PlayerInput.LockVanillaMouseScroll("Atlas/NavigationPanel");
+    }
+
+    public override void LeftClick(UIMouseEvent evt)
+    {
+        base.LeftClick(evt);
+        TryClearRouteFromPoint(evt.MousePosition);
     }
 
     public override void Draw(SpriteBatch spriteBatch)
@@ -231,8 +245,165 @@ public sealed class AtlasNavigationPanel : UIElement
             new Vector2(bounds.X + HeaderTextLeft, bounds.Y + HeaderTextTop),
             AtlasTheme.PanelTitleText,
             0.82f);
+
+        DrawRouteStatus(spriteBatch, bounds);
     }
-    
+
+    private static void DrawRouteStatus(SpriteBatch spriteBatch, Rectangle bounds)
+    {
+        var font = FontAssets.MouseText.Value;
+        var statusBounds = GetRouteStatusBounds(bounds);
+        var left = statusBounds.X;
+        var top = statusBounds.Y;
+        var maxWidth = statusBounds.Width;
+
+        if (!AtlasNavigationTargetSystem.Active)
+        {
+            DrawRouteStatusLine(
+                spriteBatch,
+                font,
+                "Mods.Atlas.UI.NavigationArrow.PanelInactiveTitle",
+                new Vector2(left, top),
+                maxWidth,
+                AtlasTheme.RowTitleText);
+            DrawRouteStatusLine(
+                spriteBatch,
+                font,
+                "Mods.Atlas.UI.NavigationArrow.PanelInactiveHintLine1",
+                new Vector2(left, top + RouteStatusLineHeight),
+                maxWidth,
+                AtlasTheme.RowSecondaryText);
+            DrawRouteStatusLine(
+                spriteBatch,
+                font,
+                "Mods.Atlas.UI.NavigationArrow.PanelInactiveHintLine2",
+                new Vector2(left, top + RouteStatusLineHeight * 2f),
+                maxWidth,
+                AtlasTheme.RowSecondaryText);
+            return;
+        }
+
+        var distanceText = Language.GetTextValue(
+            "Mods.Atlas.UI.NavigationArrow.Distance",
+            AtlasNavigationTargetSystem.GetDistanceTiles(Main.LocalPlayer.Center));
+        DrawRouteStatusText(
+            spriteBatch,
+            font,
+            Language.GetTextValue("Mods.Atlas.UI.NavigationArrow.PanelActiveTitle"),
+            new Vector2(left, top),
+            maxWidth,
+            AtlasTheme.RowTitleText);
+        DrawRouteStatusText(
+            spriteBatch,
+            font,
+            AtlasNavigationTargetSystem.DisplayName,
+            new Vector2(left, top + RouteStatusLineHeight),
+            maxWidth,
+            AtlasTheme.PanelTitleText);
+        DrawRouteStatusText(
+            spriteBatch,
+            font,
+            distanceText,
+            new Vector2(left, top + RouteStatusLineHeight * 2f),
+            maxWidth,
+            AtlasTheme.RowSecondaryText);
+        DrawRouteStatusLine(
+            spriteBatch,
+            font,
+            "Mods.Atlas.UI.NavigationArrow.PanelActiveClear",
+            new Vector2(left, top + RouteStatusLineHeight * 3f),
+            maxWidth,
+            AtlasTheme.HighlightPulseOuter);
+    }
+
+    private void TryHandleRouteStatusPressed()
+    {
+        if (!Main.mouseLeft)
+        {
+            return;
+        }
+
+        TryClearRouteFromPoint(Main.MouseScreen);
+    }
+
+    private void TryClearRouteFromPoint(Vector2 point)
+    {
+        if (!AtlasNavigationTargetSystem.Active
+            || !GetRouteClickBounds(GetDimensions().ToRectangle()).Contains(point.ToPoint()))
+        {
+            return;
+        }
+
+        AtlasNavigationTargetSystem.Clear();
+        AtlasUISounds.PlayButtonClick();
+    }
+
+    private static Rectangle GetRouteStatusBounds(Rectangle bounds)
+    {
+        return new Rectangle(
+            (int)(bounds.Right - ToolPanelWidth + RouteStatusLeftPadding),
+            (int)(bounds.Bottom - RouteStatusBottomInset - RouteStatusHeight),
+            (int)(ToolPanelWidth - RouteStatusLeftPadding - RouteStatusRightPadding),
+            (int)RouteStatusHeight);
+    }
+
+    private static Rectangle GetRouteClickBounds(Rectangle bounds)
+    {
+        return new Rectangle(
+            (int)(bounds.Right - ToolPanelWidth),
+            (int)(bounds.Bottom - RouteStatusBottomInset - RouteStatusHeight),
+            (int)ToolPanelWidth,
+            (int)RouteStatusHeight);
+    }
+
+    private static void DrawRouteStatusLine(
+        SpriteBatch spriteBatch,
+        DynamicSpriteFont font,
+        string localizationKey,
+        Vector2 position,
+        float maxWidth,
+        Color color)
+    {
+        DrawRouteStatusText(
+            spriteBatch,
+            font,
+            Language.GetTextValue(localizationKey),
+            position,
+            maxWidth,
+            color);
+    }
+
+    private static void DrawRouteStatusText(
+        SpriteBatch spriteBatch,
+        DynamicSpriteFont font,
+        string text,
+        Vector2 position,
+        float maxWidth,
+        Color color)
+    {
+        Utils.DrawBorderString(
+            spriteBatch,
+            TrimToWidth(font, text, RouteStatusTextScale, maxWidth),
+            position,
+            color,
+            RouteStatusTextScale);
+    }
+
+    private static string TrimToWidth(DynamicSpriteFont font, string text, float scale, float maxWidth)
+    {
+        if (font.MeasureString(text).X * scale <= maxWidth)
+        {
+            return text;
+        }
+
+        while (text.Length > 0 && font.MeasureString(text + "...").X * scale > maxWidth)
+        {
+            text = text[..^1];
+        }
+
+        return text + "...";
+    }
+
     private static void DrawGuideHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
     {
         var head = TextureAssets.NpcHead[NPCHeadID.Guide].Value;
