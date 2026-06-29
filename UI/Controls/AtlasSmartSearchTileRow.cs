@@ -89,12 +89,56 @@ public sealed class AtlasSmartSearchTileRow : UIElement
             return;
         }
 
+        if (TryDrawTileTexture(spriteBatch, center))
+        {
+            return;
+        }
+
         var swatchBounds = new Rectangle((int)center.X - 12, (int)center.Y - 12, 24, 24);
         spriteBatch.Draw(TextureAssets.MagicPixel.Value, swatchBounds, _info.MapColor);
         spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(swatchBounds.X, swatchBounds.Y, swatchBounds.Width, 2), Color.Black * 0.55f);
         spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(swatchBounds.X, swatchBounds.Bottom - 2, swatchBounds.Width, 2), Color.Black * 0.55f);
         spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(swatchBounds.X, swatchBounds.Y, 2, swatchBounds.Height), Color.Black * 0.55f);
         spriteBatch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(swatchBounds.Right - 2, swatchBounds.Y, 2, swatchBounds.Height), Color.Black * 0.55f);
+    }
+
+    private bool TryDrawTileTexture(SpriteBatch spriteBatch, Vector2 center)
+    {
+        if (_info.TileType >= TextureAssets.Tile.Length)
+        {
+            return false;
+        }
+
+        Main.instance.LoadTiles(_info.TileType);
+        var tileTexture = TextureAssets.Tile[_info.TileType].Value;
+        if (tileTexture is null || tileTexture.IsDisposed)
+        {
+            return false;
+        }
+
+        var source = _info.TileSourceRectangle;
+        if (source.Width <= 0
+            || source.Height <= 0
+            || source.X >= tileTexture.Width
+            || source.Y >= tileTexture.Height)
+        {
+            return false;
+        }
+
+        source.Width = Math.Min(source.Width, tileTexture.Width - source.X);
+        source.Height = Math.Min(source.Height, tileTexture.Height - source.Y);
+        var scale = MathF.Min(34f / source.Width, 34f / source.Height);
+        spriteBatch.Draw(
+            tileTexture,
+            center,
+            source,
+            Color.White,
+            0f,
+            source.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+        return true;
     }
 
     private void FocusTile(UIMouseEvent evt, UIElement listeningElement)

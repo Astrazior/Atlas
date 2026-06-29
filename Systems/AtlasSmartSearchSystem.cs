@@ -159,6 +159,8 @@ public sealed class AtlasSmartSearchSystem : ModSystem
                 searchKey,
                 displayName,
                 GetIconItemId(tile),
+                tile.TileType,
+                GetTileSourceRectangle(tile),
                 GetMapColor(ref mapTile));
             Groups[searchKey] = group;
         }
@@ -229,9 +231,17 @@ public sealed class AtlasSmartSearchSystem : ModSystem
 
     private static string GetDisplayName(ushort mapType, Tile tile)
     {
+        var mapName = Lang.GetMapObjectName(mapType);
         if (IsContainerTile(tile))
         {
             var containerName = TileLoader.DefaultContainerName(tile.TileType, tile.TileFrameX, tile.TileFrameY);
+            if (!string.IsNullOrWhiteSpace(mapName)
+                && (string.IsNullOrWhiteSpace(containerName)
+                    || mapName.Length >= containerName.Length))
+            {
+                return mapName;
+            }
+
             if (!string.IsNullOrWhiteSpace(containerName))
             {
                 return containerName;
@@ -244,16 +254,9 @@ public sealed class AtlasSmartSearchSystem : ModSystem
             }
         }
 
-        var mapName = Lang.GetMapObjectName(mapType);
         if (!string.IsNullOrWhiteSpace(mapName))
         {
             return mapName;
-        }
-
-        var itemName = GetItemDisplayName(tile);
-        if (!string.IsNullOrWhiteSpace(itemName))
-        {
-            return itemName;
         }
 
         var modTile = TileLoader.GetTile(tile.TileType);
@@ -306,6 +309,34 @@ public sealed class AtlasSmartSearchSystem : ModSystem
             : itemName;
     }
 
+    private static Rectangle GetTileSourceRectangle(Tile tile)
+    {
+        if (tile.TileType >= Main.tileFrameImportant.Length || !Main.tileFrameImportant[tile.TileType])
+        {
+            return new Rectangle(Math.Max(0, (int)tile.TileFrameX), Math.Max(0, (int)tile.TileFrameY), TileSize, TileSize);
+        }
+
+        var data = TileObjectData.GetTileData(tile);
+        if (data is null)
+        {
+            return new Rectangle(Math.Max(0, (int)tile.TileFrameX), Math.Max(0, (int)tile.TileFrameY), TileSize, TileSize);
+        }
+
+        var localX = GetLocalFrameX(tile.TileFrameX, data);
+        var localY = GetLocalFrameY(tile.TileFrameY, data);
+        var strideX = Math.Max(1, data.CoordinateWidth + data.CoordinatePadding);
+        var coordinateHeight = data.CoordinateHeights is { Length: > 0 }
+            ? data.CoordinateHeights[0]
+            : data.CoordinateWidth;
+        var strideY = Math.Max(1, coordinateHeight + data.CoordinatePadding);
+
+        return new Rectangle(
+            Math.Max(0, tile.TileFrameX - localX * strideX),
+            Math.Max(0, tile.TileFrameY - localY * strideY),
+            Math.Max(TileSize, data.CoordinateFullWidth),
+            Math.Max(TileSize, data.CoordinateFullHeight));
+    }
+
     private static Color GetMapColor(ref MapTile mapTile)
     {
         try
@@ -336,6 +367,8 @@ public sealed class AtlasSmartSearchSystem : ModSystem
         int searchKey,
         string displayName,
         int iconItemId,
+        ushort tileType,
+        Rectangle tileSourceRectangle,
         Color mapColor)
     {
         private Point16 _nearestTilePosition;
@@ -345,6 +378,8 @@ public sealed class AtlasSmartSearchSystem : ModSystem
         public string DisplayName { get; } = displayName;
         private int Count { get; set; }
         private int IconItemId { get; } = iconItemId;
+        private ushort TileType { get; } = tileType;
+        private Rectangle TileSourceRectangle { get; } = tileSourceRectangle;
         private Color MapColor { get; } = mapColor;
         public float DistanceSquared { get; private set; } = float.MaxValue;
 
@@ -370,12 +405,14 @@ public sealed class AtlasSmartSearchSystem : ModSystem
                 SearchKey,
                 DisplayName,
                 Language.GetTextValue(
-                    "Mods.Atlas.UI.SmartSearch.Details",
+                "Mods.Atlas.UI.SmartSearch.Details",
                     Count,
                     _nearestTilePosition.X,
                     _nearestTilePosition.Y,
                     distanceTiles),
                 IconItemId,
+                TileType,
+                TileSourceRectangle,
                 MapColor,
                 _nearestTilePosition,
                 _nearestWorldPosition);

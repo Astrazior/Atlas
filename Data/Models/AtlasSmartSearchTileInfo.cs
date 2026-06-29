@@ -8,6 +8,8 @@ public readonly record struct AtlasSmartSearchTileInfo(
     string DisplayName,
     string Details,
     int IconItemId,
+    ushort TileType,
+    Rectangle TileSourceRectangle,
     Color MapColor,
     Point16 TilePosition,
     Vector2 WorldPosition);
