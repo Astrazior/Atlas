@@ -9,9 +9,7 @@ using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.Audio;
 using Terraria.GameContent;
-using Terraria.ID;
 using Terraria.Localization;
 using Terraria.UI;
 using Terraria.UI.Chat;
@@ -276,7 +274,7 @@ public sealed class AtlasCustomPointEditor : UIElement
         }
 
         AtlasCustomPointSystem.RemovePoint(_pointId.Value);
-        SoundEngine.PlaySound(SoundID.Grab);
+        AtlasUISounds.PlayMarkerDelete();
         _changed();
         _close();
     }

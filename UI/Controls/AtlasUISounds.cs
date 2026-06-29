@@ -9,6 +9,7 @@ internal static class AtlasUISounds
     private static readonly SoundStyle ButtonClickSound = new("Atlas/Assets/Sounds/button_click");
     private static readonly SoundStyle HoverSound = new("Atlas/Assets/Sounds/hover");
     private static readonly SoundStyle MarkerCreateSound = new("Atlas/Assets/Sounds/marker_create");
+    private static readonly SoundStyle MarkerDeleteSound = new("Atlas/Assets/Sounds/marker_delete");
     private static readonly SoundStyle ToMarkerSound = new("Atlas/Assets/Sounds/to_marker");
 
     public static void PlayAtlasOpen()
@@ -34,6 +35,11 @@ internal static class AtlasUISounds
     public static void PlayMarkerCreate()
     {
         SoundEngine.PlaySound(MarkerCreateSound);
+    }
+
+    public static void PlayMarkerDelete()
+    {
+        SoundEngine.PlaySound(MarkerDeleteSound);
     }
 
     public static void PlayToMarker()

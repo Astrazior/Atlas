@@ -274,6 +274,24 @@ public sealed class AtlasMapUIState : UIState
         OpenCustomPointEditor(null, worldPosition);
     }
 
+    public void OpenCustomPointEditorFromMap(AtlasCustomPointInfo point)
+    {
+        if (_navigationPanel is null || _atlasButton is null)
+        {
+            return;
+        }
+
+        var wasVisible = _navigationPanel.Visible;
+        _navigationPanel.Show();
+        PlayAtlasOpenSoundIfNeeded(wasVisible);
+        _navigationPanel.SelectCategory(AtlasMapCategory.CustomPoints);
+        _navigationPanel.Refresh(force: true);
+        _atlasButton.SetActive(true);
+        ShowCategoryButtons();
+        SyncCategoryButtons();
+        OpenCustomPointEditor(point);
+    }
+
     private void ToggleNpcPanel()
     {
         if (_navigationPanel is null || _atlasButton is null)

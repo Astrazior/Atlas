@@ -12,7 +12,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Graphics;
 using Terraria;
-using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.GameInput;
@@ -903,7 +902,7 @@ public sealed class AtlasNavigationPanel : UIElement
         player.showLastDeath = false;
         player.lastDeathPostion = Vector2.Zero;
         player.lastDeathTime = default;
-        SoundEngine.PlaySound(SoundID.Grab);
+        AtlasUISounds.PlayMarkerDelete();
         RefreshDeathPoint(force: true);
     }
 

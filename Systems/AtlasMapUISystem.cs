@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using Atlas.Data.Models;
 using Atlas.UI;
 using Atlas.UI.Controllers;
+using Atlas.UI.Controls;
 using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -17,12 +19,17 @@ public sealed class AtlasMapUISystem : ModSystem
     private AtlasMapUIState? _mapState;
     private bool _deleteDeathPointRequested;
     private bool _createCustomPointRequested;
+    private bool _trackCustomPointRequested;
+    private bool _editCustomPointRequested;
+    private bool _wasLeftMouseDown;
     private bool _wasRightMouseDown;
     private bool _isInterfaceInteractionActive;
     private readonly bool[] _npcActiveStates = new bool[Main.maxNPCs];
     private readonly bool[] _playerActiveStates = new bool[Main.maxPlayers];
     private readonly bool[] _playerDeathStates = new bool[Main.maxPlayers];
     private Vector2 _customPointWorldPosition;
+    private AtlasCustomPointInfo? _customPointToTrack;
+    private AtlasCustomPointInfo? _customPointToEdit;
     private Vector2? _potionOfReturnOriginalUsePosition;
     private Vector2? _potionOfReturnHomePosition;
 
@@ -60,6 +67,9 @@ public sealed class AtlasMapUISystem : ModSystem
         {
             _mapState?.ClosePanel();
             AtlasMapFocusMarkerController.Clear();
+            AtlasCustomPointMapLayer.SetInputBlocked(false);
+            AtlasCustomPointMapLayer.ClearHoveredPoint();
+            _wasLeftMouseDown = false;
             _wasRightMouseDown = false;
             _isInterfaceInteractionActive = false;
         }
@@ -75,29 +85,63 @@ public sealed class AtlasMapUISystem : ModSystem
         if (AtlasCleanMapSystem.IsActive)
         {
             _deleteDeathPointRequested = false;
+            _trackCustomPointRequested = false;
+            _editCustomPointRequested = false;
+            _customPointToTrack = null;
+            _customPointToEdit = null;
+            AtlasCustomPointMapLayer.ClearHoveredPoint();
         }
 
-        if (!AtlasCleanMapSystem.IsActive
-            && !blockMapInput
-            && AtlasNativeMapNpcHoverResolver.Resolve(mouseText) is { } hoveredNpc)
+        switch (AtlasCleanMapSystem.IsActive)
         {
-            AtlasNpcTooltip.Request(hoveredNpc.whoAmI);
-            mouseText = string.Empty;
-        }
-        else if (!AtlasCleanMapSystem.IsActive && _deleteDeathPointRequested)
-        {
-            _deleteDeathPointRequested = false;
-            _mapState?.OpenDeathDeleteConfirmationFromMap();
-        }
-        else if (_createCustomPointRequested)
-        {
-            _createCustomPointRequested = false;
-            _mapState?.OpenCustomPointEditorFromMap(_customPointWorldPosition);
+            case false when _trackCustomPointRequested:
+                _trackCustomPointRequested = false;
+                _createCustomPointRequested = false;
+                if (_customPointToTrack is not null)
+                {
+                    AtlasNavigationTargetSystem.Toggle(_customPointToTrack.WorldPosition, _customPointToTrack.Name);
+                    AtlasUISounds.PlayToMarker();
+                }
+
+                _customPointToTrack = null;
+                mouseText = string.Empty;
+                break;
+            case false when _editCustomPointRequested:
+                _editCustomPointRequested = false;
+                _createCustomPointRequested = false;
+                if (_customPointToEdit is not null)
+                {
+                    _mapState?.OpenCustomPointEditorFromMap(_customPointToEdit);
+                }
+
+                _customPointToEdit = null;
+                mouseText = string.Empty;
+                break;
+            case false
+                when !blockMapInput
+                     && AtlasCustomPointMapLayer.HoveredPoint is null
+                     && AtlasNativeMapNpcHoverResolver.Resolve(mouseText) is { } hoveredNpc:
+                AtlasNpcTooltip.Request(hoveredNpc.whoAmI);
+                mouseText = string.Empty;
+                break;
+            case false when _deleteDeathPointRequested:
+                _deleteDeathPointRequested = false;
+                _mapState?.OpenDeathDeleteConfirmationFromMap();
+                break;
+            default:
+            {
+                if (_createCustomPointRequested)
+                {
+                    _createCustomPointRequested = false;
+                    _mapState?.OpenCustomPointEditorFromMap(_customPointWorldPosition);
+                }
+
+                break;
+            }
         }
 
         if (!AtlasCleanMapSystem.IsActive)
         {
-            AtlasCustomPointMapRenderer.Draw(Main.spriteBatch);
             AtlasMapFocusMarkerController.Draw(Main.spriteBatch);
         }
 
@@ -134,16 +178,29 @@ public sealed class AtlasMapUISystem : ModSystem
         }
 
         var blockMapInput = mouseOverInterface || _isInterfaceInteractionActive;
+        AtlasCustomPointMapLayer.SetInputBlocked(blockMapInput);
+        var leftMouseDown = Main.mouseLeft;
+        var leftMousePressed = leftMouseDown && !_wasLeftMouseDown;
         var rightMouseDown = Main.mouseRight;
         var rightMousePressed = rightMouseDown && !_wasRightMouseDown;
+        var hoveredCustomPoint = !AtlasCleanMapSystem.IsActive && !blockMapInput
+            ? AtlasCustomPointMapLayer.HoveredPoint
+            : null;
+        _trackCustomPointRequested = hoveredCustomPoint is not null && leftMousePressed;
+        _customPointToTrack = _trackCustomPointRequested ? hoveredCustomPoint : null;
+        _editCustomPointRequested = hoveredCustomPoint is not null && rightMousePressed;
+        _customPointToEdit = _editCustomPointRequested ? hoveredCustomPoint : null;
         _deleteDeathPointRequested = !AtlasCleanMapSystem.IsActive
             && !blockMapInput
+            && !_editCustomPointRequested
             && AtlasNativeDeathMarkerHoverResolver.IsHovered()
             && rightMousePressed;
         _createCustomPointRequested = !blockMapInput
             && !_deleteDeathPointRequested
+            && !_editCustomPointRequested
             && rightMousePressed
             && AtlasFullscreenMapCoordinateConverter.TryScreenToWorld(Main.MouseScreen, out _customPointWorldPosition);
+        _wasLeftMouseDown = leftMouseDown;
         _wasRightMouseDown = rightMouseDown;
 
         if (!blockMapInput)
