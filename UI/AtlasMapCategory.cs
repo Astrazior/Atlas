@@ -7,5 +7,6 @@ public enum AtlasMapCategory
     DeathPoints,
     PlayerPoints,
     Pylons,
-    CustomPoints
+    CustomPoints,
+    SmartSearch
 }

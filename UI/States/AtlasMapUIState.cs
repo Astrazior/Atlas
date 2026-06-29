@@ -22,6 +22,7 @@ public sealed class AtlasMapUIState : UIState
     private const string AtlasButtonClosedTexturePath = "Atlas/Assets/UI/Buttons/atlas";
     private const string AtlasButtonOpenTexturePath = "Atlas/Assets/UI/Buttons/atlas_open";
     private const string CleanMapButtonTexturePath = "Atlas/Assets/UI/Buttons/clean_map";
+    private const string SmartSearchButtonTexturePath = "Atlas/Assets/UI/Buttons/smart_search";
     private const float ToolbarLeft = 18f;
     private const float ToolbarTop = 176f;
     private const float ButtonSize = 48f;
@@ -38,9 +39,13 @@ public sealed class AtlasMapUIState : UIState
     private const float CleanMapButtonSize = 64f;
     private const float CleanMapButtonLeft = PanelLeft + PanelWidth - 106f;
     private const float CleanMapButtonTop = PanelTop + 38f;
+    private const float SmartSearchButtonSize = 64f;
+    private const float SmartSearchButtonLeft = CleanMapButtonLeft;
+    private const float SmartSearchButtonTop = CleanMapButtonTop + 74f;
 
     private AtlasBareIconButton? _atlasButton;
     private AtlasBareIconButton? _cleanMapButton;
+    private AtlasBareIconButton? _smartSearchButton;
     private AtlasNavigationPanel? _navigationPanel;
     private AtlasCategoryTabButton? _npcCategoryButton;
     private AtlasCategoryTabButton? _favoriteCategoryButton;
@@ -119,6 +124,17 @@ public sealed class AtlasMapUIState : UIState
         _cleanMapButton.Width.Set(CleanMapButtonSize, 0f);
         _cleanMapButton.Height.Set(CleanMapButtonSize, 0f);
         Append(_cleanMapButton);
+
+        _smartSearchButton = new AtlasBareIconButton(
+            () => ModContent.Request<Texture2D>(SmartSearchButtonTexturePath).Value,
+            () => Language.GetTextValue("Mods.Atlas.UI.SmartSearch.Title"),
+            OpenSmartSearch,
+            maxDrawSize: new Vector2(SmartSearchButtonSize));
+        _smartSearchButton.Left.Set(SmartSearchButtonLeft, 0f);
+        _smartSearchButton.Top.Set(SmartSearchButtonTop, 0f);
+        _smartSearchButton.Width.Set(SmartSearchButtonSize, 0f);
+        _smartSearchButton.Height.Set(SmartSearchButtonSize, 0f);
+        Append(_smartSearchButton);
         HideCategoryButtons();
     }
 
@@ -147,6 +163,7 @@ public sealed class AtlasMapUIState : UIState
             return;
         }
 
+        AtlasSmartSearchSystem.UpdateScan();
         _refreshTimer++;
         if (_refreshTimer < 30) return;
         _refreshTimer = 0;
@@ -198,7 +215,8 @@ public sealed class AtlasMapUIState : UIState
                 || _pylonCategoryButton?.IsMouseOverButton == true
                 || _customPointCategoryButton?.ContainsPoint(mousePosition) == true
                 || _customPointCategoryButton?.IsMouseOverButton == true
-                || _cleanMapButton?.ContainsPoint(mousePosition) == true)
+                || _cleanMapButton?.ContainsPoint(mousePosition) == true
+                || _smartSearchButton?.ContainsPoint(mousePosition) == true)
             || _deleteConfirmation?.ContainsPoint(mousePosition) == true
             || _customPointEditor?.ContainsPoint(mousePosition) == true;
     }
@@ -270,7 +288,26 @@ public sealed class AtlasMapUIState : UIState
         }
 
         _navigationPanel.Show();
+        AtlasSmartSearchSystem.StartScan(force: true);
         AtlasUISounds.PlayAtlasOpen();
+        _navigationPanel.Refresh(force: true);
+        _atlasButton.SetActive(true);
+        ShowCategoryButtons();
+        SyncCategoryButtons();
+    }
+
+    private void OpenSmartSearch()
+    {
+        if (_navigationPanel is null || _atlasButton is null)
+        {
+            return;
+        }
+
+        var wasVisible = _navigationPanel.Visible;
+        _navigationPanel.Show();
+        AtlasSmartSearchSystem.StartScan(force: true);
+        PlayAtlasOpenSoundIfNeeded(wasVisible);
+        _navigationPanel.SelectCategory(AtlasMapCategory.SmartSearch);
         _navigationPanel.Refresh(force: true);
         _atlasButton.SetActive(true);
         ShowCategoryButtons();
@@ -471,6 +508,7 @@ public sealed class AtlasMapUIState : UIState
         _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
         _customPointCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.CustomPoints);
         _cleanMapButton?.SetActive(AtlasCleanMapSystem.IsActive);
+        _smartSearchButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.SmartSearch);
     }
 
     private string GetAtlasButtonTexturePath()
@@ -497,6 +535,7 @@ public sealed class AtlasMapUIState : UIState
         _pylonCategoryButton?.Show();
         _customPointCategoryButton?.Show();
         _cleanMapButton?.Show();
+        _smartSearchButton?.Show();
     }
 
     private void HideCategoryButtons()
@@ -508,6 +547,7 @@ public sealed class AtlasMapUIState : UIState
         _pylonCategoryButton?.Hide();
         _customPointCategoryButton?.Hide();
         _cleanMapButton?.Hide();
+        _smartSearchButton?.Hide();
     }
 
     private void OpenDeathDeleteConfirmation()

@@ -17,6 +17,7 @@ using Terraria.GameContent.UI.Elements;
 using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 using Terraria.UI;
 
 namespace Atlas.UI.Panels;
@@ -29,6 +30,9 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float HeaderTextLeft = 68f;
     private const float HeaderTextTop = 44f;
     private const float ListTop = 78f;
+    private const float SmartSearchInputTop = 82f;
+    private const float SmartSearchInputHeight = 42f;
+    private const float SmartSearchListTop = 134f;
     private const float ListRightInset = 34f;
     private const float ScrollbarRightInset = 32f;
     private const float EmptyTextTop = 125f;
@@ -36,6 +40,8 @@ public sealed class AtlasNavigationPanel : UIElement
     private const float ToolPanelWidth = 144f;
 
     private readonly UIList _entryList;
+    private readonly UIScrollbar _scrollbar;
+    private readonly AtlasTextInputBox _smartSearchInput;
     private readonly UIText _emptyText;
     private readonly Action _requestDeleteDeathPoint;
     private readonly Action<AtlasCustomPointInfo> _requestEditCustomPoint;
@@ -43,7 +49,11 @@ public sealed class AtlasNavigationPanel : UIElement
     private readonly List<AtlasPlayerPointKind> _shownPlayerPointKinds = [];
     private readonly Dictionary<AtlasPlayerPointKind, AtlasPlayerPointRow> _playerPointRows = [];
     private readonly List<AtlasPylonInfo> _shownPylons = [];
+    private readonly List<int> _shownSmartSearchKeys = [];
     private int _shownCustomPointsVersion = -1;
+    private int _shownSmartSearchVersion = -1;
+    private string _shownSmartSearchQuery = string.Empty;
+    private bool _shownSmartSearchScanning;
     private bool _deathPointWasVisible;
 
     public bool Visible { get; private set; }
@@ -65,13 +75,21 @@ public sealed class AtlasNavigationPanel : UIElement
         _entryList.Height.Set(-ListBottomInset, 1f);
         Append(_entryList);
 
-        UIScrollbar scrollbar = new AtlasScrollbar();
-        scrollbar.Left.Set(-(ScrollbarRightInset + ToolPanelWidth), 1f);
-        scrollbar.Top.Set(ListTop, 0f);
-        scrollbar.Width.Set(20f, 0f);
-        scrollbar.Height.Set(-ListBottomInset, 1f);
-        Append(scrollbar);
-        _entryList.SetScrollbar(scrollbar);
+        _scrollbar = new AtlasScrollbar();
+        _scrollbar.Left.Set(-(ScrollbarRightInset + ToolPanelWidth), 1f);
+        _scrollbar.Top.Set(ListTop, 0f);
+        _scrollbar.Width.Set(20f, 0f);
+        _scrollbar.Height.Set(-ListBottomInset, 1f);
+        Append(_scrollbar);
+        _entryList.SetScrollbar(_scrollbar);
+
+        _smartSearchInput = new AtlasTextInputBox(
+            string.Empty,
+            () => Language.GetTextValue("Mods.Atlas.UI.SmartSearch.Placeholder"));
+        _smartSearchInput.Left.Set(ContentLeft, 0f);
+        _smartSearchInput.Top.Set(SmartSearchInputTop, 0f);
+        _smartSearchInput.Width.Set(-(ContentLeft + ListRightInset + ToolPanelWidth), 1f);
+        _smartSearchInput.Height.Set(SmartSearchInputHeight, 0f);
 
         _emptyText = new UIText(string.Empty, 0.82f)
         {
@@ -97,6 +115,8 @@ public sealed class AtlasNavigationPanel : UIElement
 
     public void Refresh(bool force = false)
     {
+        ConfigureSmartSearchLayout(Category == AtlasMapCategory.SmartSearch);
+
         switch (Category)
         {
             case AtlasMapCategory.TownNpcs:
@@ -121,6 +141,10 @@ public sealed class AtlasNavigationPanel : UIElement
 
             case AtlasMapCategory.CustomPoints:
                 RefreshCustomPoints(force);
+                break;
+
+            case AtlasMapCategory.SmartSearch:
+                RefreshSmartSearch(force);
                 break;
 
             default:
@@ -149,6 +173,11 @@ public sealed class AtlasNavigationPanel : UIElement
         }
 
         base.Update(gameTime);
+        if (Category == AtlasMapCategory.SmartSearch)
+        {
+            RefreshSmartSearch();
+        }
+
         if (!ContainsPoint(Main.MouseScreen))
         {
             return;
@@ -182,6 +211,9 @@ public sealed class AtlasNavigationPanel : UIElement
                 break;
             case AtlasMapCategory.Favorites:
                 DrawFavoriteHeaderIcon(spriteBatch, headerIconPosition);
+                break;
+            case AtlasMapCategory.SmartSearch:
+                DrawSmartSearchHeaderIcon(spriteBatch, headerIconPosition);
                 break;
             case AtlasMapCategory.TownNpcs:
                 DrawGuideHeaderIcon(spriteBatch, headerIconPosition);
@@ -259,6 +291,24 @@ public sealed class AtlasNavigationPanel : UIElement
         const string texturePath = "Images/UI/Bestiary/Icon_Rank_Light";
         var icon = Main.Assets.Request<Texture2D>(texturePath).Value;
         var scale = MathF.Min(32f / icon.Width, 32f / icon.Height);
+
+        spriteBatch.Draw(
+            icon,
+            position,
+            null,
+            Color.White,
+            0f,
+            icon.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+    }
+
+    private static void DrawSmartSearchHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
+    {
+        const string texturePath = "Atlas/Assets/UI/Buttons/smart_search";
+        var icon = ModContent.Request<Texture2D>(texturePath).Value;
+        var scale = MathF.Min(34f / icon.Width, 34f / icon.Height);
 
         spriteBatch.Draw(
             icon,
@@ -604,6 +654,69 @@ public sealed class AtlasNavigationPanel : UIElement
         }
     }
 
+    private void RefreshSmartSearch(bool force = false)
+    {
+        AtlasSmartSearchSystem.EnsureStarted();
+        AtlasSmartSearchSystem.UpdateScan();
+
+        var query = _smartSearchInput.Text.Trim();
+        var results = AtlasSmartSearchSystem.Resolve(query);
+        var searchKeys = results
+            .Select(static result => result.SearchKey)
+            .ToList();
+
+        if (!force
+            && _shownSmartSearchVersion == AtlasSmartSearchSystem.Version
+            && _shownSmartSearchScanning == AtlasSmartSearchSystem.IsScanning
+            && string.Equals(_shownSmartSearchQuery, query, StringComparison.Ordinal)
+            && searchKeys.SequenceEqual(_shownSmartSearchKeys))
+        {
+            return;
+        }
+
+        _shownSmartSearchVersion = AtlasSmartSearchSystem.Version;
+        _shownSmartSearchScanning = AtlasSmartSearchSystem.IsScanning;
+        _shownSmartSearchQuery = query;
+        _shownSmartSearchKeys.Clear();
+        _shownSmartSearchKeys.AddRange(searchKeys);
+        _entryList.Clear();
+        _emptyText.Remove();
+
+        if (results.Count == 0)
+        {
+            ShowEmpty(AtlasSmartSearchSystem.IsScanning
+                ? "Mods.Atlas.UI.SmartSearch.Scanning"
+                : "Mods.Atlas.UI.SmartSearch.Empty");
+            return;
+        }
+
+        foreach (var result in results)
+        {
+            _entryList.Add(new AtlasSmartSearchTileRow(result));
+        }
+    }
+
+    private void ConfigureSmartSearchLayout(bool smartSearchVisible)
+    {
+        var listTop = smartSearchVisible ? SmartSearchListTop : ListTop;
+        _entryList.Top.Set(listTop, 0f);
+        _entryList.Height.Set(-(ListBottomInset + listTop - ListTop), 1f);
+        _scrollbar.Top.Set(listTop, 0f);
+        _scrollbar.Height.Set(-(ListBottomInset + listTop - ListTop), 1f);
+
+        if (smartSearchVisible)
+        {
+            if (_smartSearchInput.Parent is null)
+            {
+                Append(_smartSearchInput);
+            }
+
+            return;
+        }
+
+        _smartSearchInput.Remove();
+    }
+
     private void ShowEmpty(string localizationKey)
     {
         _emptyText.SetText(Language.GetTextValue(localizationKey));
@@ -633,6 +746,7 @@ public sealed class AtlasNavigationPanel : UIElement
             AtlasMapCategory.PlayerPoints => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.Title"),
             AtlasMapCategory.Pylons => Language.GetTextValue("Mods.Atlas.UI.Pylons.Title"),
             AtlasMapCategory.CustomPoints => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Title"),
+            AtlasMapCategory.SmartSearch => Language.GetTextValue("Mods.Atlas.UI.SmartSearch.Title"),
             _ => string.Empty
         };
     }

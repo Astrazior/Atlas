@@ -8,6 +8,15 @@ UI: {
 		Show: Show map overlays
 	}
 
+	SmartSearch: {
+		Title: Smart Search
+		Placeholder: Search tiles...
+		Empty: No tiles found.
+		Scanning: Scanning revealed map...
+		Details: Found: {0} • nearest: {1}, {2} • {3} tiles
+		RowTooltip: Left click: focus map on the nearest matching tile
+	}
+
 	Favorites: {
 		Title: Favorites
 		Empty: No favorite landmarks yet.
