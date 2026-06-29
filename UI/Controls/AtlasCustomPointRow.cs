@@ -88,10 +88,7 @@ public sealed class AtlasCustomPointRow : UIElement
             return;
         }
 
-        if (!_info.Hidden)
-        {
-            AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.Name);
-        }
+        AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.Name);
     }
 
     private void EditPoint(UIMouseEvent evt, UIElement listeningElement)
