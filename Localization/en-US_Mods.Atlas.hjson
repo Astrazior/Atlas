@@ -3,6 +3,11 @@ UI: {
 	TownNpcs: Town NPCs
 	NoTownNpcs: No town NPCs are currently present.
 
+	CleanMap: {
+		Hide: Hide map overlays
+		Show: Show map overlays
+	}
+
 	Favorites: {
 		Title: Favorites
 		Empty: No favorite landmarks yet.

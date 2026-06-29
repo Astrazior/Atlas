@@ -21,6 +21,7 @@ public sealed class AtlasMapUIState : UIState
 {
     private const string AtlasButtonClosedTexturePath = "Atlas/Assets/UI/Buttons/atlas";
     private const string AtlasButtonOpenTexturePath = "Atlas/Assets/UI/Buttons/atlas_open";
+    private const string CleanMapButtonTexturePath = "Atlas/Assets/UI/Buttons/clean_map";
     private const float ToolbarLeft = 18f;
     private const float ToolbarTop = 176f;
     private const float ButtonSize = 48f;
@@ -34,8 +35,12 @@ public sealed class AtlasMapUIState : UIState
     private const float CategoryTabSpacing = 43f;
     private const float LeftCategoryTabsLeft = PanelLeft + 33f;
     private const float RightCategoryTabsLeft = PanelLeft + 225f;
+    private const float CleanMapButtonSize = 64f;
+    private const float CleanMapButtonLeft = PanelLeft + PanelWidth - 106f;
+    private const float CleanMapButtonTop = PanelTop + 38f;
 
     private AtlasBareIconButton? _atlasButton;
+    private AtlasBareIconButton? _cleanMapButton;
     private AtlasNavigationPanel? _navigationPanel;
     private AtlasCategoryTabButton? _npcCategoryButton;
     private AtlasCategoryTabButton? _favoriteCategoryButton;
@@ -101,6 +106,19 @@ public sealed class AtlasMapUIState : UIState
             "Mods.Atlas.UI.Pylons.Title",
             AtlasMapCategory.Pylons,
             RightCategoryTabsLeft + CategoryTabSpacing * 2f);
+
+        _cleanMapButton = new AtlasBareIconButton(
+            () => ModContent.Request<Texture2D>(CleanMapButtonTexturePath).Value,
+            () => Language.GetTextValue(AtlasCleanMapSystem.IsActive
+                ? "Mods.Atlas.UI.CleanMap.Show"
+                : "Mods.Atlas.UI.CleanMap.Hide"),
+            AtlasCleanMapSystem.Toggle,
+            maxDrawSize: new Vector2(CleanMapButtonSize));
+        _cleanMapButton.Left.Set(CleanMapButtonLeft, 0f);
+        _cleanMapButton.Top.Set(CleanMapButtonTop, 0f);
+        _cleanMapButton.Width.Set(CleanMapButtonSize, 0f);
+        _cleanMapButton.Height.Set(CleanMapButtonSize, 0f);
+        Append(_cleanMapButton);
         HideCategoryButtons();
     }
 
@@ -179,7 +197,8 @@ public sealed class AtlasMapUIState : UIState
                 || _pylonCategoryButton?.ContainsPoint(mousePosition) == true
                 || _pylonCategoryButton?.IsMouseOverButton == true
                 || _customPointCategoryButton?.ContainsPoint(mousePosition) == true
-                || _customPointCategoryButton?.IsMouseOverButton == true)
+                || _customPointCategoryButton?.IsMouseOverButton == true
+                || _cleanMapButton?.ContainsPoint(mousePosition) == true)
             || _deleteConfirmation?.ContainsPoint(mousePosition) == true
             || _customPointEditor?.ContainsPoint(mousePosition) == true;
     }
@@ -451,6 +470,7 @@ public sealed class AtlasMapUIState : UIState
         _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
         _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
         _customPointCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.CustomPoints);
+        _cleanMapButton?.SetActive(AtlasCleanMapSystem.IsActive);
     }
 
     private string GetAtlasButtonTexturePath()
@@ -476,6 +496,7 @@ public sealed class AtlasMapUIState : UIState
         _playerCategoryButton?.Show();
         _pylonCategoryButton?.Show();
         _customPointCategoryButton?.Show();
+        _cleanMapButton?.Show();
     }
 
     private void HideCategoryButtons()
@@ -486,6 +507,7 @@ public sealed class AtlasMapUIState : UIState
         _playerCategoryButton?.Hide();
         _pylonCategoryButton?.Hide();
         _customPointCategoryButton?.Hide();
+        _cleanMapButton?.Hide();
     }
 
     private void OpenDeathDeleteConfirmation()

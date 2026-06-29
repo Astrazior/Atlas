@@ -15,6 +15,7 @@ public sealed class AtlasBareIconButton : UIElement
     private readonly Color _color;
     private readonly Vector2? _maxDrawSize;
     private readonly bool _playClickSound;
+    private bool _visible = true;
     private bool _active;
 
     public AtlasBareIconButton(
@@ -39,8 +40,23 @@ public sealed class AtlasBareIconButton : UIElement
         _active = active;
     }
 
+    public void Show()
+    {
+        _visible = true;
+    }
+
+    public void Hide()
+    {
+        _visible = false;
+    }
+
     public override void Update(GameTime gameTime)
     {
+        if (!_visible)
+        {
+            return;
+        }
+
         base.Update(gameTime);
         if (IsMouseHovering)
         {
@@ -52,6 +68,19 @@ public sealed class AtlasBareIconButton : UIElement
     {
         base.MouseOver(evt);
         AtlasUISounds.PlayHover();
+    }
+
+    public override bool ContainsPoint(Vector2 point)
+    {
+        return _visible && base.ContainsPoint(point);
+    }
+
+    public override void Draw(SpriteBatch spriteBatch)
+    {
+        if (_visible)
+        {
+            base.Draw(spriteBatch);
+        }
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)

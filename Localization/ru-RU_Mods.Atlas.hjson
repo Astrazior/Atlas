@@ -3,6 +3,11 @@ UI: {
 	TownNpcs: Городские NPC
 	NoTownNpcs: В мире сейчас нет городских NPC.
 
+	CleanMap: {
+		Hide: Скрыть элементы карты
+		Show: Показать элементы карты
+	}
+
 	Favorites: {
 		Title: Избранное
 		Empty: Избранных ориентиров пока нет.
