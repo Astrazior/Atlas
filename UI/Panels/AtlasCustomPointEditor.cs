@@ -23,7 +23,6 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float NameInputTop = 76f;
     private const float IconGridTop = 150f;
     private const float HiddenToggleTop = 318f;
-    private const float SharedToggleTop = 366f;
     private const float ActionButtonTop = 414f;
     private const float ContentRightInset = 28f;
     private const float PanelWidth = 384f;
@@ -33,6 +32,7 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float MarkerIconColumnSpacing = 45f;
     private const float MarkerIconRowSpacing = 44f;
     private const int MarkerIconGridColumns = 7;
+    private const float SharedToggleLeft = PanelWidth - ContentRightInset - ButtonSize;
     private const float SoloSaveButtonLeft = -ButtonSize * 0.5f;
     private const float PairedSaveButtonLeft = -57f;
     private const float PairedDeleteButtonLeft = 13f;
@@ -99,8 +99,8 @@ public sealed class AtlasCustomPointEditor : UIElement
 
         _hiddenToggle = new AtlasToggleBox(
             point?.Hidden ?? false,
-            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.HiddenToggle"),
-            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ShowToggle"));
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.ShowToggle"),
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.HiddenToggle"));
         _hiddenToggle.Left.Set(ContentLeft, 0f);
         _hiddenToggle.Top.Set(HiddenToggleTop, 0f);
         _hiddenToggle.Width.Set(44f, 0f);
@@ -111,9 +111,11 @@ public sealed class AtlasCustomPointEditor : UIElement
         _sharedToggle = new AtlasToggleBox(
             point?.Shared ?? false,
             () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.PrivateToggle"),
-            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.SharedToggle"));
-        _sharedToggle.Left.Set(ContentLeft + 56f, 0f);
-        _sharedToggle.Top.Set(SharedToggleTop, 0f);
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.SharedToggle"),
+            "Atlas/Assets/UI/Buttons/locked",
+            "Atlas/Assets/UI/Buttons/unlocked");
+        _sharedToggle.Left.Set(SharedToggleLeft, 0f);
+        _sharedToggle.Top.Set(HiddenToggleTop, 0f);
         _sharedToggle.Width.Set(44f, 0f);
         _sharedToggle.Height.Set(44f, 0f);
         Append(_sharedToggle);

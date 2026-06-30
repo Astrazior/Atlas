@@ -101,10 +101,10 @@ UI: {
 		NameLabel: Name
 		NamePlaceholder: Marker name
 		IconLabel: Icon
-		HiddenToggle: Hide on map
-		ShowToggle: Show on map
-		PrivateToggle: Only visible to me
-		SharedToggle: Visible to other players
+		HiddenToggle: Hidden (controls whether the marker is visible on the map)
+		ShowToggle: Visible (controls whether the marker is visible on the map)
+		PrivateToggle: Closed (controls whether the point is visible only to you or to all players)
+		SharedToggle: Open (controls whether the point is visible only to you or to all players)
 		Details: Coordinates: {0}, {1}
 		DetailsWithOwner: Coordinates: {0}, {1} • creator: {2}
 		Save: Save marker

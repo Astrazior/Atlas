@@ -10,6 +10,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.Localization;
 using Terraria.UI;
+using Terraria.UI.Chat;
 
 namespace Atlas.UI.Panels;
 
@@ -61,12 +62,36 @@ public sealed class AtlasRoleSelectionPanel : UIElement
         var bounds = GetDimensions().ToRectangle();
         AtlasPanelRenderer.DrawParchmentTooltip(spriteBatch, bounds);
 
-        Utils.DrawBorderString(
+        DrawCenteredText(
             spriteBatch,
             Language.GetTextValue("Mods.Atlas.UI.Multiplayer.SelectRoleTitle", _identity.DisplayName),
-            new Vector2(bounds.X + ContentLeft, bounds.Y + 24f),
+            bounds.Center.X,
+            bounds.Y + 24f,
             AtlasTheme.InkDialogTitle,
             0.72f);
+    }
+
+    private static void DrawCenteredText(
+        SpriteBatch spriteBatch,
+        string text,
+        float centerX,
+        float top,
+        Color color,
+        float scale)
+    {
+        var font = FontAssets.MouseText.Value;
+        var size = font.MeasureString(text) * scale;
+        ChatManager.DrawColorCodedString(
+            spriteBatch,
+            font,
+            text,
+            new Vector2(centerX - size.X * 0.5f, top),
+            color,
+            0f,
+            Vector2.Zero,
+            new Vector2(scale),
+            -1f,
+            true);
     }
 
     private void AddRoleRow(

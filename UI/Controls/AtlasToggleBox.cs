@@ -12,14 +12,23 @@ public sealed class AtlasToggleBox : UIElement
 {
     private readonly Func<string> _label;
     private readonly Func<string> _activeLabel;
+    private readonly string _texturePath;
+    private readonly string _activeTexturePath;
 
     public bool Value { get; private set; }
 
-    public AtlasToggleBox(bool value, Func<string> label, Func<string> activeLabel)
+    public AtlasToggleBox(
+        bool value,
+        Func<string> label,
+        Func<string> activeLabel,
+        string texturePath = "Atlas/Assets/UI/Buttons/view",
+        string activeTexturePath = "Atlas/Assets/UI/Buttons/hidden")
     {
         Value = value;
         _label = label;
         _activeLabel = activeLabel;
+        _texturePath = texturePath;
+        _activeTexturePath = activeTexturePath;
         OnLeftClick += Toggle;
     }
 
@@ -42,8 +51,8 @@ public sealed class AtlasToggleBox : UIElement
     {
         var bounds = GetDimensions().ToRectangle();
         var texturePath = Value
-            ? "Atlas/Assets/UI/Buttons/hidden"
-            : "Atlas/Assets/UI/Buttons/view";
+            ? _activeTexturePath
+            : _texturePath;
         var texture = ModContent.Request<Texture2D>(texturePath).Value;
         var scale = IsMouseHovering ? 1.06f : 1f;
 
