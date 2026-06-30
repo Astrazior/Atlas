@@ -10,13 +10,14 @@ public static class AtlasCustomPointResolver
     public static List<AtlasCustomPointInfo> ResolveActive()
     {
         return AtlasCustomPointSystem.GetPoints()
+            .Where(AtlasMultiplayerSystem.ShouldShowPoint)
             .Where(static point => !point.Hidden)
             .ToList();
     }
 
     public static List<AtlasCustomPointInfo> ResolveHidden()
     {
-        return AtlasCustomPointSystem.GetPoints()
+        return AtlasCustomPointSystem.GetVisiblePoints()
             .Where(static point => point.Hidden)
             .ToList();
     }

@@ -4,12 +4,10 @@ using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
-using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.Localization;
 using Terraria.UI;
 
 namespace Atlas.UI.Controls;

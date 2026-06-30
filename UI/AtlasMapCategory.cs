@@ -8,5 +8,6 @@ public enum AtlasMapCategory
     PlayerPoints,
     Pylons,
     CustomPoints,
+    Multiplayer,
     SmartSearch
 }

@@ -23,6 +23,7 @@ public sealed class AtlasMapUIState : UIState
     private const string AtlasButtonOpenTexturePath = "Atlas/Assets/UI/Buttons/atlas_open";
     private const string CleanMapButtonTexturePath = "Atlas/Assets/UI/Buttons/clean_map";
     private const string SmartSearchButtonTexturePath = "Atlas/Assets/UI/Buttons/smart_search";
+    private const string MultiplayerButtonTexturePath = "Atlas/Assets/UI/Buttons/multiplayer";
     private const float ToolbarLeft = 18f;
     private const float ToolbarTop = 176f;
     private const float ButtonSize = 48f;
@@ -43,11 +44,15 @@ public sealed class AtlasMapUIState : UIState
     private const float SmartSearchButtonSize = 64f;
     private const float SmartSearchButtonLeft = CleanMapButtonLeft;
     private const float SmartSearchButtonTop = CleanMapButtonTop + 74f;
+    private const float MultiplayerButtonSize = 64f;
+    private const float MultiplayerButtonLeft = CleanMapButtonLeft;
+    private const float MultiplayerButtonTop = SmartSearchButtonTop + 74f;
     private const float InfoButtonSize = 40f;
     private const float InfoButtonLeft = PanelLeft + PanelWidth - ToolPanelWidth - InfoButtonSize - 26f;
     private const float InfoButtonTop = PanelTop + 24f;
 
     private AtlasBareIconButton? _atlasButton;
+    private AtlasBareIconButton? _multiplayerButton;
     private AtlasBareIconButton? _cleanMapButton;
     private AtlasBareIconButton? _smartSearchButton;
     private AtlasLegendInfoButton? _infoButton;
@@ -60,6 +65,7 @@ public sealed class AtlasMapUIState : UIState
     private AtlasCategoryTabButton? _customPointCategoryButton;
     private AtlasDeathDeleteConfirmation? _deleteConfirmation;
     private AtlasCustomPointEditor? _customPointEditor;
+    private AtlasRoleSelectionPanel? _roleSelectionPanel;
     private int _refreshTimer;
     private bool _isMouseInteractingWithInterface;
 
@@ -77,7 +83,10 @@ public sealed class AtlasMapUIState : UIState
         _atlasButton.Height.Set(ButtonSize, 0f);
         Append(_atlasButton);
 
-        _navigationPanel = new AtlasNavigationPanel(OpenDeathDeleteConfirmation, OpenCustomPointEditor);
+        _navigationPanel = new AtlasNavigationPanel(
+            OpenDeathDeleteConfirmation,
+            OpenCustomPointEditor,
+            OpenRoleSelectionPanel);
         _navigationPanel.Left.Set(PanelLeft, 0f);
         _navigationPanel.Top.Set(PanelTop, 0f);
         _navigationPanel.Width.Set(PanelWidth, 0f);
@@ -141,6 +150,17 @@ public sealed class AtlasMapUIState : UIState
         _smartSearchButton.Height.Set(SmartSearchButtonSize, 0f);
         Append(_smartSearchButton);
 
+        _multiplayerButton = new AtlasBareIconButton(
+            () => ModContent.Request<Texture2D>(MultiplayerButtonTexturePath).Value,
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.Title"),
+            OpenMultiplayer,
+            maxDrawSize: new Vector2(MultiplayerButtonSize));
+        _multiplayerButton.Left.Set(MultiplayerButtonLeft, 0f);
+        _multiplayerButton.Top.Set(MultiplayerButtonTop, 0f);
+        _multiplayerButton.Width.Set(MultiplayerButtonSize, 0f);
+        _multiplayerButton.Height.Set(MultiplayerButtonSize, 0f);
+        Append(_multiplayerButton);
+
         _infoButton = new AtlasLegendInfoButton();
         _infoButton.Left.Set(InfoButtonLeft, 0f);
         _infoButton.Top.Set(InfoButtonTop, 0f);
@@ -192,8 +212,10 @@ public sealed class AtlasMapUIState : UIState
 
         _navigationPanel?.Hide();
         _atlasButton?.SetActive(false);
+        _multiplayerButton?.SetActive(false);
         CloseDeleteConfirmation();
         CloseCustomPointEditor();
+        CloseRoleSelectionPanel();
         HideCategoryButtons();
         _isMouseInteractingWithInterface = false;
     }
@@ -205,7 +227,7 @@ public sealed class AtlasMapUIState : UIState
 
     private bool IsCursorOverInterface()
     {
-        if (_deleteConfirmation is not null || _customPointEditor is not null)
+        if (_deleteConfirmation is not null || _customPointEditor is not null || _roleSelectionPanel is not null)
         {
             return true;
         }
@@ -214,6 +236,7 @@ public sealed class AtlasMapUIState : UIState
         var panelVisible = _navigationPanel?.Visible == true;
 
         return _atlasButton?.ContainsPoint(mousePosition) == true
+            || _multiplayerButton?.ContainsPoint(mousePosition) == true
             || panelVisible && (_navigationPanel?.ContainsPoint(mousePosition) == true
                 || _navigationPanel?.IsMouseOverPanel() == true
                 || _npcCategoryButton?.ContainsPoint(mousePosition) == true
@@ -232,7 +255,8 @@ public sealed class AtlasMapUIState : UIState
                 || _smartSearchButton?.ContainsPoint(mousePosition) == true
                 || _infoButton?.ContainsPoint(mousePosition) == true)
             || _deleteConfirmation?.ContainsPoint(mousePosition) == true
-            || _customPointEditor?.ContainsPoint(mousePosition) == true;
+            || _customPointEditor?.ContainsPoint(mousePosition) == true
+            || _roleSelectionPanel?.ContainsPoint(mousePosition) == true;
     }
 
     private void UpdateInterfaceInteractionState(bool mouseOverInterface)
@@ -340,6 +364,23 @@ public sealed class AtlasMapUIState : UIState
         AtlasSmartSearchSystem.StartScan(force: true);
         PlayAtlasOpenSoundIfNeeded(wasVisible);
         _navigationPanel.SelectCategory(AtlasMapCategory.SmartSearch);
+        _navigationPanel.Refresh(force: true);
+        _atlasButton.SetActive(true);
+        ShowCategoryButtons();
+        SyncCategoryButtons();
+    }
+
+    private void OpenMultiplayer()
+    {
+        if (_navigationPanel is null || _atlasButton is null)
+        {
+            return;
+        }
+
+        var wasVisible = _navigationPanel.Visible;
+        _navigationPanel.Show();
+        PlayAtlasOpenSoundIfNeeded(wasVisible);
+        _navigationPanel.SelectCategory(AtlasMapCategory.Multiplayer);
         _navigationPanel.Refresh(force: true);
         _atlasButton.SetActive(true);
         ShowCategoryButtons();
@@ -539,6 +580,7 @@ public sealed class AtlasMapUIState : UIState
         _playerCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.PlayerPoints);
         _pylonCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Pylons);
         _customPointCategoryButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.CustomPoints);
+        _multiplayerButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.Multiplayer);
         _cleanMapButton?.SetActive(AtlasCleanMapSystem.IsActive);
         _smartSearchButton?.SetActive(_navigationPanel.Category == AtlasMapCategory.SmartSearch);
     }
@@ -568,6 +610,7 @@ public sealed class AtlasMapUIState : UIState
         _customPointCategoryButton?.Show();
         _cleanMapButton?.Show();
         _smartSearchButton?.Show();
+        _multiplayerButton?.Show();
         _infoButton?.Show();
     }
 
@@ -581,6 +624,7 @@ public sealed class AtlasMapUIState : UIState
         _customPointCategoryButton?.Hide();
         _cleanMapButton?.Hide();
         _smartSearchButton?.Hide();
+        _multiplayerButton?.Hide();
         _infoButton?.Hide();
     }
 
@@ -614,6 +658,12 @@ public sealed class AtlasMapUIState : UIState
 
     private void OpenCustomPointEditor(AtlasCustomPointInfo? point, Vector2 worldPosition)
     {
+        if (point is null && !AtlasCustomPointSystem.CanCreatePoint()
+            || point is not null && !AtlasCustomPointSystem.CanEditPoint(point))
+        {
+            return;
+        }
+
         CloseCustomPointEditor();
         _customPointEditor = new AtlasCustomPointEditor(
             point,
@@ -630,5 +680,21 @@ public sealed class AtlasMapUIState : UIState
     {
         _customPointEditor?.Remove();
         _customPointEditor = null;
+    }
+
+    private void OpenRoleSelectionPanel(AtlasPlayerIdentity identity)
+    {
+        CloseRoleSelectionPanel();
+        _roleSelectionPanel = new AtlasRoleSelectionPanel(
+            identity,
+            CloseRoleSelectionPanel,
+            () => _navigationPanel?.Refresh(force: true));
+        Append(_roleSelectionPanel);
+    }
+
+    private void CloseRoleSelectionPanel()
+    {
+        _roleSelectionPanel?.Remove();
+        _roleSelectionPanel = null;
     }
 }

@@ -50,13 +50,15 @@ public sealed class AtlasNavigationPanel : UIElement
     private readonly UIText _emptyText;
     private readonly Action _requestDeleteDeathPoint;
     private readonly Action<AtlasCustomPointInfo> _requestEditCustomPoint;
+    private readonly Action<AtlasPlayerIdentity> _requestRoleSelection;
     private readonly List<int> _shownNpcIds = [];
-    private readonly List<AtlasPlayerPointKind> _shownPlayerPointKinds = [];
-    private readonly Dictionary<AtlasPlayerPointKind, AtlasPlayerPointRow> _playerPointRows = [];
+    private readonly List<string> _shownPlayerPointKeys = [];
+    private readonly Dictionary<string, AtlasPlayerPointRow> _playerPointRows = [];
     private readonly List<AtlasPylonInfo> _shownPylons = [];
     private readonly List<int> _shownSmartSearchKeys = [];
     private int _shownCustomPointsVersion = -1;
     private int _shownSmartSearchVersion = -1;
+    private int _shownMultiplayerVersion = -1;
     private string _shownSmartSearchQuery = string.Empty;
     private bool _shownSmartSearchScanning;
     private bool _deathPointWasVisible;
@@ -65,10 +67,14 @@ public sealed class AtlasNavigationPanel : UIElement
     public bool Visible { get; private set; }
     public AtlasMapCategory Category { get; private set; } = AtlasMapCategory.TownNpcs;
 
-    public AtlasNavigationPanel(Action requestDeleteDeathPoint, Action<AtlasCustomPointInfo> requestEditCustomPoint)
+    public AtlasNavigationPanel(
+        Action requestDeleteDeathPoint,
+        Action<AtlasCustomPointInfo> requestEditCustomPoint,
+        Action<AtlasPlayerIdentity> requestRoleSelection)
     {
         _requestDeleteDeathPoint = requestDeleteDeathPoint;
         _requestEditCustomPoint = requestEditCustomPoint;
+        _requestRoleSelection = requestRoleSelection;
         SetPadding(14f);
 
         _entryList = new UIList
@@ -147,6 +153,10 @@ public sealed class AtlasNavigationPanel : UIElement
 
             case AtlasMapCategory.CustomPoints:
                 RefreshCustomPoints(force);
+                break;
+
+            case AtlasMapCategory.Multiplayer:
+                RefreshMultiplayer(force);
                 break;
 
             case AtlasMapCategory.SmartSearch:
@@ -229,6 +239,9 @@ public sealed class AtlasNavigationPanel : UIElement
                 break;
             case AtlasMapCategory.SmartSearch:
                 DrawSmartSearchHeaderIcon(spriteBatch, headerIconPosition);
+                break;
+            case AtlasMapCategory.Multiplayer:
+                DrawMultiplayerHeaderIcon(spriteBatch, headerIconPosition);
                 break;
             case AtlasMapCategory.TownNpcs:
                 DrawGuideHeaderIcon(spriteBatch, headerIconPosition);
@@ -433,6 +446,24 @@ public sealed class AtlasNavigationPanel : UIElement
             0f);
     }
 
+    private static void DrawMultiplayerHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
+    {
+        const string texturePath = "Atlas/Assets/UI/Buttons/multiplayer";
+        var icon = ModContent.Request<Texture2D>(texturePath).Value;
+        var scale = MathF.Min(34f / icon.Width, 34f / icon.Height);
+
+        spriteBatch.Draw(
+            icon,
+            position,
+            null,
+            Color.White,
+            0f,
+            icon.Size() * 0.5f,
+            scale,
+            SpriteEffects.None,
+            0f);
+    }
+
     public void SelectCategory(AtlasMapCategory category)
     {
         if (Category == category)
@@ -619,7 +650,7 @@ public sealed class AtlasNavigationPanel : UIElement
             return false;
         }
 
-        foreach (var customPoint in AtlasCustomPointSystem.GetPoints().Where(customPoint => customPoint.Id == id))
+        foreach (var customPoint in AtlasCustomPointSystem.GetVisiblePoints().Where(customPoint => customPoint.Id == id))
         {
             point = customPoint;
             return true;
@@ -653,18 +684,18 @@ public sealed class AtlasNavigationPanel : UIElement
     private void RefreshPlayerPoints(bool force)
     {
         var points = AtlasPlayerPointResolver.Resolve();
-        var pointKinds = points
-            .Select(static point => point.Kind)
+        var pointKeys = points
+            .Select(GetPlayerPointKey)
             .ToList();
 
-        if (!force && pointKinds.SequenceEqual(_shownPlayerPointKinds))
+        if (!force && pointKeys.SequenceEqual(_shownPlayerPointKeys))
         {
             UpdatePlayerPointRows(points);
             return;
         }
 
-        _shownPlayerPointKinds.Clear();
-        _shownPlayerPointKinds.AddRange(pointKinds);
+        _shownPlayerPointKeys.Clear();
+        _shownPlayerPointKeys.AddRange(pointKeys);
         _playerPointRows.Clear();
         _entryList.Clear();
         _emptyText.Remove();
@@ -678,7 +709,7 @@ public sealed class AtlasNavigationPanel : UIElement
         foreach (var point in points)
         {
             var row = new AtlasPlayerPointRow(point);
-            _playerPointRows[point.Kind] = row;
+            _playerPointRows[GetPlayerPointKey(point)] = row;
             _entryList.Add(row);
         }
     }
@@ -687,11 +718,16 @@ public sealed class AtlasNavigationPanel : UIElement
     {
         foreach (var point in points)
         {
-            if (_playerPointRows.TryGetValue(point.Kind, out var row))
+            if (_playerPointRows.TryGetValue(GetPlayerPointKey(point), out var row))
             {
                 row.SetInfo(point);
             }
         }
+    }
+
+    private static string GetPlayerPointKey(AtlasPlayerPointInfo point)
+    {
+        return $"{point.Kind}:{point.PlayerSlot}";
     }
 
     private void RefreshPylons(bool force)
@@ -762,6 +798,49 @@ public sealed class AtlasNavigationPanel : UIElement
         foreach (var point in hidden)
         {
             _entryList.Add(new AtlasCustomPointRow(point, _requestEditCustomPoint));
+        }
+    }
+
+    private void RefreshMultiplayer(bool force)
+    {
+        var version = AtlasMultiplayerSystem.Version;
+        if (!force && version == _shownMultiplayerVersion)
+        {
+            return;
+        }
+
+        _shownMultiplayerVersion = version;
+        _entryList.Clear();
+        _emptyText.Remove();
+
+        _entryList.Add(new AtlasCustomPointSectionHeader(
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.PersonalSettings")));
+        _entryList.Add(new AtlasMultiplayerSettingRow(
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.ShowMarkerOwners"),
+            () => AtlasMultiplayerSystem.ShowMarkerOwners,
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.Enabled"),
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.Disabled"),
+            AtlasMultiplayerSystem.ToggleShowMarkerOwners));
+        _entryList.Add(new AtlasMultiplayerSettingRow(
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.ShowOtherMarkers"),
+            () => AtlasMultiplayerSystem.ShowOtherPlayersMarkers,
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.Enabled"),
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.Disabled"),
+            AtlasMultiplayerSystem.ToggleShowOtherPlayersMarkers));
+
+        if (!AtlasMultiplayerSystem.LocalPlayerIsHost)
+        {
+            _entryList.Add(new AtlasCustomPointSectionHeader(
+                () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.HostOnly")));
+            return;
+        }
+
+        _entryList.Add(new AtlasCustomPointSectionHeader(
+            () => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.HostPermissions")));
+
+        foreach (var identity in AtlasMultiplayerSystem.GetActivePlayerIdentities())
+        {
+            _entryList.Add(new AtlasMultiplayerPermissionRow(identity, _requestRoleSelection));
         }
     }
 
@@ -857,6 +936,7 @@ public sealed class AtlasNavigationPanel : UIElement
             AtlasMapCategory.PlayerPoints => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.Title"),
             AtlasMapCategory.Pylons => Language.GetTextValue("Mods.Atlas.UI.Pylons.Title"),
             AtlasMapCategory.CustomPoints => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Title"),
+            AtlasMapCategory.Multiplayer => Language.GetTextValue("Mods.Atlas.UI.Multiplayer.Title"),
             AtlasMapCategory.SmartSearch => Language.GetTextValue("Mods.Atlas.UI.SmartSearch.Title"),
             _ => string.Empty
         };

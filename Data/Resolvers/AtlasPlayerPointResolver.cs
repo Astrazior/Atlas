@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Atlas.Data.Models;
+using Atlas.Systems;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -14,22 +15,15 @@ public static class AtlasPlayerPointResolver
     public static List<AtlasPlayerPointInfo> Resolve()
     {
         var player = Main.LocalPlayer;
-        var points = new List<AtlasPlayerPointInfo>
-        {
-            CreateWorldPoint(
-                AtlasPlayerPointKind.CurrentPosition,
-                "Mods.Atlas.UI.PlayerPoints.CurrentPosition",
-                player.Center,
-                ItemID.Compass,
-                AtlasPlayerPointIconKind.PlayerHead),
-            CreateTilePoint(
+        var points = ResolveActivePlayerPositions();
+
+        points.Add(CreateTilePoint(
                 AtlasPlayerPointKind.WorldSpawn,
                 "Mods.Atlas.UI.PlayerPoints.WorldSpawn",
                 Main.spawnTileX,
                 Main.spawnTileY,
                 ItemID.RecallPotion,
-                AtlasPlayerPointIconKind.SpawnPoint)
-        };
+                AtlasPlayerPointIconKind.SpawnPoint));
 
         if (player is { SpawnX: >= 0, SpawnY: >= 0 })
         {
@@ -65,6 +59,47 @@ public static class AtlasPlayerPointResolver
         return points;
     }
 
+    private static List<AtlasPlayerPointInfo> ResolveActivePlayerPositions()
+    {
+        var points = new List<AtlasPlayerPointInfo>();
+        foreach (var identity in AtlasMultiplayerSystem.GetActivePlayerIdentities())
+        {
+            if (identity.PlayerSlot < 0
+                || identity.PlayerSlot >= Main.maxPlayers
+                || Main.player[identity.PlayerSlot] is not { active: true } player)
+            {
+                continue;
+            }
+
+            var displayName = identity.PlayerSlot == Main.myPlayer
+                ? Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.CurrentPosition")
+                : Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.OtherPlayerPosition", identity.DisplayName);
+
+            points.Add(CreateWorldPoint(
+                AtlasPlayerPointKind.CurrentPosition,
+                displayName,
+                player.Center,
+                ItemID.Compass,
+                AtlasPlayerPointIconKind.PlayerHead,
+                identity.PlayerSlot,
+                identity.PlayerSlot == Main.myPlayer));
+        }
+
+        if (points.Count != 0 || Main.LocalPlayer is not { active: true } localPlayer)
+        {
+            return points;
+        }
+
+        points.Add(CreateWorldPoint(
+            AtlasPlayerPointKind.CurrentPosition,
+            "Mods.Atlas.UI.PlayerPoints.CurrentPosition",
+            localPlayer.Center,
+            ItemID.Compass,
+            AtlasPlayerPointIconKind.PlayerHead));
+
+        return points;
+    }
+
     private static AtlasPlayerPointInfo CreateTilePoint(
         AtlasPlayerPointKind kind,
         string displayNameKey,
@@ -93,14 +128,35 @@ public static class AtlasPlayerPointResolver
         int fallbackItemId,
         AtlasPlayerPointIconKind iconKind)
     {
+        return CreateWorldPoint(
+            kind,
+            Language.GetTextValue(displayNameKey),
+            worldPosition,
+            fallbackItemId,
+            iconKind,
+            -1,
+            true);
+    }
+
+    private static AtlasPlayerPointInfo CreateWorldPoint(
+        AtlasPlayerPointKind kind,
+        string displayName,
+        Vector2 worldPosition,
+        int fallbackItemId,
+        AtlasPlayerPointIconKind iconKind,
+        int playerSlot,
+        bool favoriteAllowed)
+    {
         var tilePosition = worldPosition.ToTileCoordinates();
 
         return new AtlasPlayerPointInfo(
             kind,
-            Language.GetTextValue(displayNameKey),
+            displayName,
             Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.Details", tilePosition.X, tilePosition.Y),
             fallbackItemId,
             iconKind,
-            worldPosition);
+            worldPosition,
+            playerSlot,
+            favoriteAllowed);
     }
 }

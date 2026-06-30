@@ -196,7 +196,9 @@ public sealed class AtlasMapUISystem : ModSystem
             : null;
         _trackCustomPointRequested = hoveredCustomPoint is not null && leftMousePressed;
         _customPointToTrack = _trackCustomPointRequested ? hoveredCustomPoint : null;
-        _editCustomPointRequested = hoveredCustomPoint is not null && rightMousePressed;
+        _editCustomPointRequested = hoveredCustomPoint is not null
+            && AtlasCustomPointSystem.CanEditPoint(hoveredCustomPoint)
+            && rightMousePressed;
         _customPointToEdit = _editCustomPointRequested ? hoveredCustomPoint : null;
         _deleteDeathPointRequested = !AtlasCleanMapSystem.IsActive
             && !blockMapInput
@@ -204,6 +206,7 @@ public sealed class AtlasMapUISystem : ModSystem
             && AtlasNativeDeathMarkerHoverResolver.IsHovered()
             && rightMousePressed;
         _createCustomPointRequested = !blockMapInput
+            && AtlasCustomPointSystem.CanCreatePoint()
             && !_deleteDeathPointRequested
             && !_editCustomPointRequested
             && rightMousePressed

@@ -23,6 +23,7 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float NameInputTop = 76f;
     private const float IconGridTop = 150f;
     private const float HiddenToggleTop = 318f;
+    private const float SharedToggleTop = 366f;
     private const float ActionButtonTop = 414f;
     private const float ContentRightInset = 28f;
     private const float PanelWidth = 384f;
@@ -39,6 +40,7 @@ public sealed class AtlasCustomPointEditor : UIElement
 
     private readonly AtlasTextInputBox _nameInput;
     private readonly AtlasToggleBox _hiddenToggle;
+    private readonly AtlasToggleBox _sharedToggle;
     private readonly AtlasImageButton _saveButton;
     private readonly AtlasImageButton? _deleteButton;
     private readonly List<UIElement> _editControls = [];
@@ -105,6 +107,17 @@ public sealed class AtlasCustomPointEditor : UIElement
         _hiddenToggle.Height.Set(44f, 0f);
         Append(_hiddenToggle);
         _editControls.Add(_hiddenToggle);
+
+        _sharedToggle = new AtlasToggleBox(
+            point?.Shared ?? false,
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.PrivateToggle"),
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.SharedToggle"));
+        _sharedToggle.Left.Set(ContentLeft + 56f, 0f);
+        _sharedToggle.Top.Set(SharedToggleTop, 0f);
+        _sharedToggle.Width.Set(44f, 0f);
+        _sharedToggle.Height.Set(44f, 0f);
+        Append(_sharedToggle);
+        _editControls.Add(_sharedToggle);
 
         _saveButton = new AtlasImageButton(
             "Atlas/Assets/UI/Buttons/save",
@@ -206,19 +219,29 @@ public sealed class AtlasCustomPointEditor : UIElement
 
         if (_pointId.HasValue)
         {
-            AtlasCustomPointSystem.UpdatePoint(
+            if (!AtlasCustomPointSystem.RequestUpdatePoint(
                 _pointId.Value,
                 ResolveName(),
                 _selectedIconKey,
-                _hiddenToggle.Value);
+                _hiddenToggle.Value,
+                _sharedToggle.Value))
+            {
+                return;
+            }
         }
         else
         {
-            AtlasCustomPointSystem.AddPoint(
+            if (!AtlasCustomPointSystem.CanCreatePoint())
+            {
+                return;
+            }
+
+            AtlasCustomPointSystem.RequestAddPoint(
                 ResolveName(),
                 _worldPosition,
                 _selectedIconKey,
-                _hiddenToggle.Value);
+                _hiddenToggle.Value,
+                _sharedToggle.Value);
         }
 
         if (isNewPoint)
@@ -273,7 +296,11 @@ public sealed class AtlasCustomPointEditor : UIElement
             return;
         }
 
-        AtlasCustomPointSystem.RemovePoint(_pointId.Value);
+        if (!AtlasCustomPointSystem.RequestRemovePoint(_pointId.Value))
+        {
+            return;
+        }
+
         AtlasUISounds.PlayMarkerDelete();
         _changed();
         _close();

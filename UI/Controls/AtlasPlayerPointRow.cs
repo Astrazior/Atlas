@@ -4,13 +4,11 @@ using Atlas.Data.Resolvers;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
-using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 
@@ -69,6 +67,11 @@ public sealed class AtlasPlayerPointRow : UIElement
             AtlasTheme.RowSecondaryText,
             0.58f);
 
+        if (!_info.FavoriteAllowed)
+        {
+            return;
+        }
+
         var favoriteTarget = AtlasFavoriteTargetFactory.CreatePlayerPoint(_info.Kind);
         AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
 
@@ -121,6 +124,12 @@ public sealed class AtlasPlayerPointRow : UIElement
 
     private void DrawPlayerHeadIcon(SpriteBatch spriteBatch, Vector2 center)
     {
+        if (_info.PlayerSlot >= 0 && _info.PlayerSlot != Main.myPlayer)
+        {
+            DrawFallbackItemIcon(spriteBatch, center);
+            return;
+        }
+
         if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, center, 1f))
         {
             return;
@@ -205,12 +214,15 @@ public sealed class AtlasPlayerPointRow : UIElement
 
     private void FocusPoint(UIMouseEvent evt, UIElement listeningElement)
     {
-        var favoriteTarget = AtlasFavoriteTargetFactory.CreatePlayerPoint(_info.Kind);
-        if (AtlasFavoriteButtonRenderer.TryHandleClick(
+        if (_info.FavoriteAllowed)
+        {
+            var favoriteTarget = AtlasFavoriteTargetFactory.CreatePlayerPoint(_info.Kind);
+            if (AtlasFavoriteButtonRenderer.TryHandleClick(
                 GetDimensions().ToRectangle(),
                 favoriteTarget))
-        {
-            return;
+            {
+                return;
+            }
         }
 
         AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.DisplayName);

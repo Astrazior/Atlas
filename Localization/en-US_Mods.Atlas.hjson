@@ -63,6 +63,7 @@ UI: {
 		Title: Player
 		Empty: Player landmarks are currently unavailable.
 		CurrentPosition: Current position
+		OtherPlayerPosition: Player: {0}
 		WorldSpawn: World spawn
 		BedSpawn: Bed
 		ReturnPortalHome: Return portal: home
@@ -102,7 +103,10 @@ UI: {
 		IconLabel: Icon
 		HiddenToggle: Hide on map
 		ShowToggle: Show on map
+		PrivateToggle: Only visible to me
+		SharedToggle: Visible to other players
 		Details: Coordinates: {0}, {1}
+		DetailsWithOwner: Coordinates: {0}, {1} • creator: {2}
 		Save: Save marker
 		Cancel: Close without saving
 		Delete: Delete marker
@@ -113,6 +117,37 @@ UI: {
 			The marker will be deleted.
 			This cannot be undone.
 			'''
+	}
+
+	Multiplayer: {
+		Title: Multiplayer
+		PersonalSettings: Personal settings
+		ShowMarkerOwners: Show marker owner
+		ShowOtherMarkers: Show other shared markers
+		Enabled: On
+		Disabled: Off
+		HostOnly: Permission settings are only available to the host.
+		HostPermissions: Player permissions
+		HostPlayer: "{0} (host)"
+		SelectRoleTitle: Permissions: {0}
+		CloseRoleSelection: Close permission selection
+
+		Roles: {
+			ViewOnly: {
+				Title: Reader
+				Description: (Can use markers)
+			}
+
+			OwnMarkers: {
+				Title: Marker
+				Description: (Can create and edit markers)
+			}
+
+			ManageAllMarkers: {
+				Title: Editor
+				Description: (Can create and edit own and others' markers)
+			}
+		}
 	}
 
 	NpcStatus: {
@@ -142,5 +177,26 @@ UI: {
 		Coordinates: Coordinates: {0}
 		Biome: Approximate biome: {0}
 		Distance: Distance from player: {0} tiles
+	}
+}
+
+Configs: {
+	AtlasClientConfig: {
+		DisplayName: Atlas Client Config
+
+		IdentityId: {
+			Label: Identity Id
+			Tooltip: ""
+		}
+
+		ShowMarkerOwners: {
+			Label: Show Marker Owners
+			Tooltip: ""
+		}
+
+		ShowOtherPlayersMarkers: {
+			Label: Show Other Players Markers
+			Tooltip: ""
+		}
 	}
 }

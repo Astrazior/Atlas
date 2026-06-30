@@ -1,10 +1,10 @@
 using System;
 using Atlas.Data.Models;
 using Atlas.Data.Resolvers;
+using Atlas.Systems;
 using Atlas.UI.Controllers;
 using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
-using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -63,7 +63,7 @@ public sealed class AtlasCustomPointRow : UIElement
         var position = _info.WorldPosition.ToTileCoordinates();
         DrawText(
             spriteBatch,
-            Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Details", position.X, position.Y),
+            ResolveDetails(position.X, position.Y),
             new Vector2(bounds.X + 53f, bounds.Y + 31f),
             AtlasTheme.RowSecondaryText,
             0.58f);
@@ -97,8 +97,28 @@ public sealed class AtlasCustomPointRow : UIElement
             return;
         }
 
+        if (!AtlasCustomPointSystem.CanEditPoint(_info))
+        {
+            return;
+        }
+
         AtlasUISounds.PlayButtonClick();
         _requestEdit(_info);
+    }
+
+    private string ResolveDetails(int tileX, int tileY)
+    {
+        var details = Language.GetTextValue("Mods.Atlas.UI.CustomPoints.Details", tileX, tileY);
+        if (!AtlasMultiplayerSystem.ShowMarkerOwners || string.IsNullOrWhiteSpace(_info.CreatorDisplayName))
+        {
+            return details;
+        }
+
+        return Language.GetTextValue(
+            "Mods.Atlas.UI.CustomPoints.DetailsWithOwner",
+            tileX,
+            tileY,
+            _info.CreatorDisplayName);
     }
 
     private static void DrawText(

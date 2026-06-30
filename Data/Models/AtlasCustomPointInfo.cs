@@ -9,4 +9,6 @@ public sealed record AtlasCustomPointInfo(
     string IconKey,
     bool Hidden,
     int Order,
-    string OwnerName);
+    string CreatorIdentityId,
+    string CreatorDisplayName,
+    bool Shared);

@@ -26,4 +26,6 @@ public readonly record struct AtlasPlayerPointInfo(
     string Details,
     int FallbackItemId,
     AtlasPlayerPointIconKind IconKind,
-    Vector2 WorldPosition);
+    Vector2 WorldPosition,
+    int PlayerSlot = -1,
+    bool FavoriteAllowed = true);

@@ -80,16 +80,102 @@ public sealed class AtlasCustomPointSystem : ModSystem
             .ToList();
     }
 
+    public static List<AtlasCustomPointInfo> GetVisiblePoints()
+    {
+        return Points
+            .Where(AtlasMultiplayerSystem.ShouldShowPoint)
+            .OrderBy(static point => point.Order)
+            .ToList();
+    }
+
     public static int GetNextPointNumber()
     {
         return Points.Count + 1;
     }
 
-    public static AtlasCustomPointInfo AddPoint(
+    public static bool CanCreatePoint()
+    {
+        return AtlasMultiplayerSystem.CanCreatePoint();
+    }
+
+    public static bool CanEditPoint(AtlasCustomPointInfo point)
+    {
+        return AtlasMultiplayerSystem.CanEditPoint(point);
+    }
+
+    public static void RequestAddPoint(
         string name,
         Vector2 worldPosition,
         string iconKey,
-        bool hidden)
+        bool hidden,
+        bool shared)
+    {
+        if (!CanCreatePoint())
+        {
+            return;
+        }
+
+        if (Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient)
+        {
+            AtlasMultiplayerSystem.RequestCreateMarker(name, worldPosition, iconKey, hidden, shared);
+            return;
+        }
+
+        CreatePointFromAuthority(
+            name,
+            worldPosition,
+            iconKey,
+            hidden,
+            shared,
+            AtlasMultiplayerSystem.LocalIdentityId,
+            Main.LocalPlayer?.name ?? string.Empty);
+    }
+
+    public static bool RequestUpdatePoint(
+        int id,
+        string name,
+        string iconKey,
+        bool hidden,
+        bool shared)
+    {
+        if (!TryGetPoint(id, out var point) || !CanEditPoint(point))
+        {
+            return false;
+        }
+
+        if (Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient)
+        {
+            AtlasMultiplayerSystem.RequestUpdateMarker(id, name, iconKey, hidden, shared);
+            return true;
+        }
+
+        return UpdatePointFromAuthority(id, name, iconKey, hidden, shared);
+    }
+
+    public static bool RequestRemovePoint(int id)
+    {
+        if (!TryGetPoint(id, out var point) || !CanEditPoint(point))
+        {
+            return false;
+        }
+
+        if (Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient)
+        {
+            AtlasMultiplayerSystem.RequestDeleteMarker(id);
+            return true;
+        }
+
+        return RemovePointFromAuthority(id);
+    }
+
+    public static AtlasCustomPointInfo CreatePointFromAuthority(
+        string name,
+        Vector2 worldPosition,
+        string iconKey,
+        bool hidden,
+        bool shared,
+        string creatorIdentityId,
+        string creatorDisplayName)
     {
         var point = new AtlasCustomPointInfo(
             _nextId++,
@@ -98,18 +184,21 @@ public sealed class AtlasCustomPointSystem : ModSystem
             AtlasCustomMarkerIconCatalog.NormalizeKey(iconKey),
             hidden,
             _nextOrder++,
-            Main.LocalPlayer?.name ?? string.Empty);
+            creatorIdentityId.Trim(),
+            NormalizeCreatorDisplayName(creatorDisplayName),
+            shared);
 
         Points.Add(point);
         Version++;
         return point;
     }
 
-    public static bool UpdatePoint(
+    public static bool UpdatePointFromAuthority(
         int id,
         string name,
         string iconKey,
-        bool hidden)
+        bool hidden,
+        bool shared)
     {
         var index = Points.FindIndex(point => point.Id == id);
         if (index < 0)
@@ -122,13 +211,14 @@ public sealed class AtlasCustomPointSystem : ModSystem
         {
             Name = NormalizeName(name),
             IconKey = AtlasCustomMarkerIconCatalog.NormalizeKey(iconKey),
-            Hidden = hidden
+            Hidden = hidden,
+            Shared = shared
         };
         Version++;
         return true;
     }
 
-    public static bool RemovePoint(int id)
+    public static bool RemovePointFromAuthority(int id)
     {
         var removed = Points.RemoveAll(point => point.Id == id) > 0;
         if (removed)
@@ -139,12 +229,44 @@ public sealed class AtlasCustomPointSystem : ModSystem
         return removed;
     }
 
+    public static bool TryGetPoint(int id, out AtlasCustomPointInfo point)
+    {
+        foreach (var candidate in Points.Where(candidate => candidate.Id == id))
+        {
+            point = candidate;
+            return true;
+        }
+
+        point = null!;
+        return false;
+    }
+
+    public static void ApplyNetworkSnapshot(List<AtlasCustomPointInfo> points)
+    {
+        Points.Clear();
+        Points.AddRange(points.OrderBy(static point => point.Order));
+        _nextId = Points.Count == 0 ? 1 : Points.Max(static point => point.Id) + 1;
+        _nextOrder = Points.Count == 0 ? 0 : Points.Max(static point => point.Order) + 1;
+        Version++;
+    }
+
+    public static void NotifyVisibilityChanged()
+    {
+        Version++;
+    }
+
     private static string NormalizeName(string name)
     {
         name = name.Trim();
         return name.Length == 0
             ? "Marker"
             : name;
+    }
+
+    private static string NormalizeCreatorDisplayName(string creatorDisplayName)
+    {
+        creatorDisplayName = creatorDisplayName.Trim();
+        return creatorDisplayName.Length == 0 ? "Unknown" : creatorDisplayName;
     }
 
     private static TagCompound ToTag(AtlasCustomPointInfo point)
@@ -158,7 +280,9 @@ public sealed class AtlasCustomPointSystem : ModSystem
             ["iconKey"] = point.IconKey,
             ["hidden"] = point.Hidden,
             ["order"] = point.Order,
-            ["ownerName"] = point.OwnerName
+            ["creatorIdentityId"] = point.CreatorIdentityId,
+            ["creatorDisplayName"] = point.CreatorDisplayName,
+            ["shared"] = point.Shared
         };
     }
 
@@ -185,7 +309,9 @@ public sealed class AtlasCustomPointSystem : ModSystem
             AtlasCustomMarkerIconCatalog.NormalizeKey(tag.GetString("iconKey")),
             tag.GetBool("hidden"),
             tag.GetInt("order"),
-            tag.GetString("ownerName"));
+            tag.GetString("creatorIdentityId").Trim(),
+            NormalizeCreatorDisplayName(tag.GetString("creatorDisplayName")),
+            tag.GetBool("shared"));
     }
 
     private static bool IsValidWorldPosition(float x, float y)

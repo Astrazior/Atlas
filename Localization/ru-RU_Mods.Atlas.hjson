@@ -63,6 +63,7 @@ UI: {
 		Title: Игрок
 		Empty: Личные ориентиры игрока сейчас недоступны.
 		CurrentPosition: Текущая позиция
+		OtherPlayerPosition: Игрок: {0}
 		WorldSpawn: Мировой спавн
 		BedSpawn: Кровать
 		ReturnPortalHome: Портал возврата: дом
@@ -102,7 +103,10 @@ UI: {
 		IconLabel: Иконка
 		HiddenToggle: Скрыть на карте
 		ShowToggle: Показать на карте
+		PrivateToggle: Только для меня
+		SharedToggle: Видна другим игрокам
 		Details: Координаты: {0}, {1}
+		DetailsWithOwner: Координаты: {0}, {1} • основатель: {2}
 		Save: Сохранить метку
 		Cancel: Закрыть без сохранения
 		Delete: Удалить метку
@@ -113,6 +117,37 @@ UI: {
 			Метка будет удалена.
 			Действие нельзя отменить.
 			'''
+	}
+
+	Multiplayer: {
+		Title: Мультиплеер
+		PersonalSettings: Личные настройки
+		ShowMarkerOwners: Показывать владельца метки
+		ShowOtherMarkers: Показывать чужие общие метки
+		Enabled: Вкл
+		Disabled: Выкл
+		HostOnly: Настройки прав доступны только хосту.
+		HostPermissions: Права игроков
+		HostPlayer: "{0} (хост)"
+		SelectRoleTitle: Права: {0}
+		CloseRoleSelection: Закрыть выбор прав
+
+		Roles: {
+			ViewOnly: {
+				Title: Читатель
+				Description: (Позволяет пользоваться метками)
+			}
+
+			OwnMarkers: {
+				Title: Разметчик
+				Description: (Позволяет создавать и редактировать метки)
+			}
+
+			ManageAllMarkers: {
+				Title: Редактор
+				Description: (Позволяет создавать, редактировать свои и чужие метки)
+			}
+		}
 	}
 
 	NpcStatus: {
@@ -142,5 +177,26 @@ UI: {
 		Coordinates: Координаты: {0}
 		Biome: Примерный биом: {0}
 		Distance: Расстояние от игрока: {0} блоков
+	}
+}
+
+Configs: {
+	AtlasClientConfig: {
+		// DisplayName: Atlas Client Config
+
+		IdentityId: {
+			// Label: Identity Id
+			// Tooltip: ""
+		}
+
+		ShowMarkerOwners: {
+			// Label: Show Marker Owners
+			// Tooltip: ""
+		}
+
+		ShowOtherPlayersMarkers: {
+			// Label: Show Other Players Markers
+			// Tooltip: ""
+		}
 	}
 }
