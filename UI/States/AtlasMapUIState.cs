@@ -90,17 +90,17 @@ public sealed class AtlasMapUIState : UIState
         Main.instance.LoadItem(ItemID.GPS);
         Main.instance.LoadItem(ItemID.TeleportationPylonPurity);
 
-        _customPointCategoryButton = CreateCustomPointCategoryButton(
-            "Mods.Atlas.UI.CustomPoints.Title",
-            AtlasMapCategory.CustomPoints,
-            LeftCategoryTabsLeft);
-        _npcCategoryButton = CreateGuideCategoryButton(
-            "Mods.Atlas.UI.TownNpcs",
-            AtlasMapCategory.TownNpcs,
-            LeftCategoryTabsLeft + CategoryTabSpacing);
         _favoriteCategoryButton = CreateFavoriteCategoryButton(
             "Mods.Atlas.UI.Favorites.Title",
             AtlasMapCategory.Favorites,
+            LeftCategoryTabsLeft);
+        _customPointCategoryButton = CreateCustomPointCategoryButton(
+            "Mods.Atlas.UI.CustomPoints.Title",
+            AtlasMapCategory.CustomPoints,
+            LeftCategoryTabsLeft + CategoryTabSpacing);
+        _npcCategoryButton = CreateGuideCategoryButton(
+            "Mods.Atlas.UI.TownNpcs",
+            AtlasMapCategory.TownNpcs,
             LeftCategoryTabsLeft + CategoryTabSpacing * 2f);
         _deathCategoryButton = CreateCategoryButton(
             ItemID.Tombstone,
