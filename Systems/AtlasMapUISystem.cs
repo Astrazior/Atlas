@@ -101,7 +101,11 @@ public sealed class AtlasMapUISystem : ModSystem
                 _createCustomPointRequested = false;
                 if (_customPointToTrack is not null)
                 {
-                    AtlasNavigationTargetSystem.Toggle(_customPointToTrack.WorldPosition, _customPointToTrack.Name);
+                    if (AtlasNavigationTargetSystem.Toggle(_customPointToTrack.WorldPosition, _customPointToTrack.Name))
+                    {
+                        AtlasMapFocusController.CloseFullscreenMap();
+                    }
+
                     AtlasUISounds.PlayToMarker();
                 }
 

@@ -12,7 +12,11 @@ public static class AtlasMapFocusController
     {
         if (IsShiftHeld())
         {
-            AtlasNavigationTargetSystem.Toggle(worldPosition, displayName);
+            if (AtlasNavigationTargetSystem.Toggle(worldPosition, displayName))
+            {
+                CloseFullscreenMap();
+            }
+
             AtlasUISounds.PlayToMarker();
             return;
         }
@@ -36,5 +40,15 @@ public static class AtlasMapFocusController
     {
         return Main.keyState.IsKeyDown(Keys.LeftShift)
             || Main.keyState.IsKeyDown(Keys.RightShift);
+    }
+
+    public static void CloseFullscreenMap()
+    {
+        if (!Main.mapFullscreen)
+        {
+            return;
+        }
+
+        Main.mapFullscreen = false;
     }
 }
