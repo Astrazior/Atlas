@@ -29,8 +29,13 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
     private const double NameRevealDelayTicks = TravelEndTicks;
     private const double DistanceRevealDelayTicks = NameRevealDelayTicks + 18d;
     private const double TextFadeDurationTicks = 12d;
+    private const double ClearAnimationDurationTicks = 22d;
 
     private static ulong _startedUpdateCount;
+    private static bool _clearAnimationActive;
+    private static ulong _clearAnimationStartedUpdateCount;
+    private static Vector2 _clearAnimationWorldPosition;
+    private static string _clearAnimationDisplayName = string.Empty;
 
     public static bool Active { get; private set; }
     public static Vector2 WorldPosition { get; private set; }
@@ -51,12 +56,18 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         WorldPosition = worldPosition;
         DisplayName = displayName;
         _startedUpdateCount = Main.GameUpdateCount;
+        StopClearAnimation();
         Active = true;
         return true;
     }
 
     public static void Clear()
     {
+        if (Active)
+        {
+            StartClearAnimation();
+        }
+
         Active = false;
         DisplayName = string.Empty;
         WorldPosition = Vector2.Zero;
@@ -65,12 +76,22 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
 
     public static int GetDistanceTiles(Vector2 worldPosition)
     {
-        return Math.Max(0, (int)MathF.Round(Vector2.Distance(worldPosition, WorldPosition) / TileSize));
+        return GetDistanceTiles(worldPosition, WorldPosition);
     }
 
     public override void PostUpdateEverything()
     {
-        if (!Active || Main.gameMenu)
+        if (Main.gameMenu)
+        {
+            return;
+        }
+
+        if (_clearAnimationActive && GetClearAnimationAgeTicks() >= ClearAnimationDurationTicks)
+        {
+            StopClearAnimation();
+        }
+
+        if (!Active)
         {
             return;
         }
@@ -103,16 +124,18 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
     public override void OnWorldUnload()
     {
         Clear();
+        StopClearAnimation();
     }
 
     public override void Unload()
     {
         Clear();
+        StopClearAnimation();
     }
 
     private static bool DrawNavigationArrow()
     {
-        if (!Active || Main.gameMenu || Main.mapFullscreen)
+        if (Main.gameMenu || Main.mapFullscreen)
         {
             return true;
         }
@@ -120,6 +143,12 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         var player = Main.LocalPlayer;
         if (!player.active)
         {
+            return true;
+        }
+
+        if (!Active)
+        {
+            DrawClearAnimation(player);
             return true;
         }
 
@@ -142,6 +171,51 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         DrawArrow(Main.spriteBatch, arrowPosition, direction, routeAgeTicks);
         DrawTargetLabel(Main.spriteBatch, arrowPosition, player.Center, routeAgeTicks);
         return true;
+    }
+
+    private static void DrawClearAnimation(Player player)
+    {
+        if (!_clearAnimationActive)
+        {
+            return;
+        }
+
+        var direction = _clearAnimationWorldPosition - player.Center;
+        if (direction.LengthSquared() <= 0.01f)
+        {
+            direction = -Vector2.UnitY;
+        }
+        else
+        {
+            direction.Normalize();
+        }
+
+        var targetScreenPosition = _clearAnimationWorldPosition - Main.screenPosition;
+        var visibleTarget = IsOnScreen(targetScreenPosition);
+        var arrowPosition = visibleTarget
+            ? targetScreenPosition - direction * VisibleTargetPadding
+            : GetScreenEdgePosition(direction);
+        var progress = GetClearAnimationProgress();
+        var scaleMultiplier = GetClearAnimationScale(progress);
+        var alpha = GetClearAnimationAlpha(progress);
+        var rotationOffset = MathHelper.TwoPi * progress;
+
+        DrawArrow(
+            Main.spriteBatch,
+            arrowPosition,
+            direction,
+            routeAgeTicks: PulseDurationTicks,
+            scaleMultiplier,
+            alpha,
+            rotationOffset);
+        DrawTargetLabel(
+            Main.spriteBatch,
+            arrowPosition,
+            player.Center,
+            routeAgeTicks: double.PositiveInfinity,
+            _clearAnimationDisplayName,
+            _clearAnimationWorldPosition,
+            alpha);
     }
 
     private static bool IsOnScreen(Vector2 screenPosition)
@@ -187,11 +261,19 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
             MathHelper.Clamp(position.Y, EdgePadding, Main.screenHeight - EdgePadding));
     }
 
-    private static void DrawArrow(SpriteBatch spriteBatch, Vector2 position, Vector2 direction, double routeAgeTicks)
+    private static void DrawArrow(
+        SpriteBatch spriteBatch,
+        Vector2 position,
+        Vector2 direction,
+        double routeAgeTicks,
+        float scaleMultiplier = 1f,
+        float alpha = 1f,
+        float rotationOffset = 0f)
     {
         var texture = ModContent.Request<Texture2D>(ArrowTexturePath).Value;
         var scale = MathF.Min(MaxArrowSize / texture.Width, MaxArrowSize / texture.Height)
-            * GetArrowPulseScale(routeAgeTicks);
+            * GetArrowPulseScale(routeAgeTicks)
+            * scaleMultiplier;
         var glowAlpha = GetIntroGlowAlpha(routeAgeTicks);
         if (glowAlpha > 0f)
         {
@@ -199,8 +281,8 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
                 texture,
                 position,
                 null,
-                Color.Gold * glowAlpha,
-                direction.ToRotation(),
+                Color.Gold * glowAlpha * alpha,
+                direction.ToRotation() + rotationOffset,
                 texture.Size() * 0.5f,
                 scale * 1.28f,
                 SpriteEffects.None,
@@ -211,8 +293,8 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
             texture,
             position,
             null,
-            Color.White,
-            direction.ToRotation(),
+            Color.White * alpha,
+            direction.ToRotation() + rotationOffset,
             texture.Size() * 0.5f,
             scale,
             SpriteEffects.None,
@@ -223,22 +305,27 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         SpriteBatch spriteBatch,
         Vector2 arrowPosition,
         Vector2 playerCenter,
-        double routeAgeTicks)
+        double routeAgeTicks,
+        string? displayName = null,
+        Vector2? worldPosition = null,
+        float alphaMultiplier = 1f)
     {
-        var targetAlpha = GetRevealAlpha(routeAgeTicks, NameRevealDelayTicks);
-        var distanceAlpha = GetRevealAlpha(routeAgeTicks, DistanceRevealDelayTicks);
+        var targetAlpha = GetRevealAlpha(routeAgeTicks, NameRevealDelayTicks) * alphaMultiplier;
+        var distanceAlpha = GetRevealAlpha(routeAgeTicks, DistanceRevealDelayTicks) * alphaMultiplier;
         if (targetAlpha <= 0f && distanceAlpha <= 0f)
         {
             return;
         }
 
-        var distanceTiles = GetDistanceTiles(playerCenter);
+        var targetWorldPosition = worldPosition ?? WorldPosition;
+        var targetName = displayName ?? DisplayName;
+        var distanceTiles = GetDistanceTiles(playerCenter, targetWorldPosition);
         var distanceText = Language.GetTextValue("Mods.Atlas.UI.NavigationArrow.Distance", distanceTiles);
         var font = FontAssets.MouseText.Value;
         const float scale = 0.7f;
         const float maxWidth = 240f;
 
-        var targetText = TrimToWidth(font, DisplayName, scale, maxWidth);
+        var targetText = TrimToWidth(font, targetName, scale, maxWidth);
         var targetSize = font.MeasureString(targetText) * scale;
         var distanceSize = font.MeasureString(distanceText) * scale;
         var textWidth = MathF.Max(targetSize.X, distanceSize.X);
@@ -285,6 +372,53 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         }
 
         return Main.GameUpdateCount - _startedUpdateCount;
+    }
+
+    private static void StartClearAnimation()
+    {
+        _clearAnimationActive = true;
+        _clearAnimationStartedUpdateCount = Main.GameUpdateCount;
+        _clearAnimationWorldPosition = WorldPosition;
+        _clearAnimationDisplayName = DisplayName;
+    }
+
+    private static void StopClearAnimation()
+    {
+        _clearAnimationActive = false;
+        _clearAnimationStartedUpdateCount = 0;
+        _clearAnimationWorldPosition = Vector2.Zero;
+        _clearAnimationDisplayName = string.Empty;
+    }
+
+    private static double GetClearAnimationAgeTicks()
+    {
+        if (Main.GameUpdateCount < _clearAnimationStartedUpdateCount)
+        {
+            return 0d;
+        }
+
+        return Main.GameUpdateCount - _clearAnimationStartedUpdateCount;
+    }
+
+    private static float GetClearAnimationProgress()
+    {
+        return MathHelper.Clamp((float)(GetClearAnimationAgeTicks() / ClearAnimationDurationTicks), 0f, 1f);
+    }
+
+    private static float GetClearAnimationScale(float progress)
+    {
+        var collapseProgress = MathHelper.SmoothStep(0f, 1f, progress);
+        return MathHelper.Lerp(1f, 0.08f, collapseProgress);
+    }
+
+    private static float GetClearAnimationAlpha(float progress)
+    {
+        return 1f - MathHelper.SmoothStep(0f, 1f, progress);
+    }
+
+    private static int GetDistanceTiles(Vector2 fromWorldPosition, Vector2 toWorldPosition)
+    {
+        return Math.Max(0, (int)MathF.Round(Vector2.Distance(fromWorldPosition, toWorldPosition) / TileSize));
     }
 
     private static float GetArrowPulseScale(double routeAgeTicks)
