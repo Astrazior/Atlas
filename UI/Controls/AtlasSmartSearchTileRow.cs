@@ -62,10 +62,6 @@ public sealed class AtlasSmartSearchTileRow : UIElement
             AtlasTheme.RowSecondaryText,
             0.58f);
 
-        if (IsMouseHovering)
-        {
-            AtlasPaperTooltip.Request(Language.GetTextValue("Mods.Atlas.UI.SmartSearch.RowTooltip"));
-        }
     }
 
     private void DrawIcon(SpriteBatch spriteBatch, Rectangle bounds)

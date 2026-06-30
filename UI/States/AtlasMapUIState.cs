@@ -32,6 +32,7 @@ public sealed class AtlasMapUIState : UIState
     private const float PanelTop = ToolbarTop;
     private const float PanelWidth = 528f;
     private const float PanelHeight = 480f;
+    private const float ToolPanelWidth = 144f;
     private const float CategoryTabTop = PanelTop - 22f;
     private const float CategoryTabSpacing = 43f;
     private const float LeftCategoryTabsLeft = PanelLeft + 33f;
@@ -42,10 +43,14 @@ public sealed class AtlasMapUIState : UIState
     private const float SmartSearchButtonSize = 64f;
     private const float SmartSearchButtonLeft = CleanMapButtonLeft;
     private const float SmartSearchButtonTop = CleanMapButtonTop + 74f;
+    private const float InfoButtonSize = 40f;
+    private const float InfoButtonLeft = PanelLeft + PanelWidth - ToolPanelWidth - InfoButtonSize - 26f;
+    private const float InfoButtonTop = PanelTop + 24f;
 
     private AtlasBareIconButton? _atlasButton;
     private AtlasBareIconButton? _cleanMapButton;
     private AtlasBareIconButton? _smartSearchButton;
+    private AtlasLegendInfoButton? _infoButton;
     private AtlasNavigationPanel? _navigationPanel;
     private AtlasCategoryTabButton? _npcCategoryButton;
     private AtlasCategoryTabButton? _favoriteCategoryButton;
@@ -135,6 +140,14 @@ public sealed class AtlasMapUIState : UIState
         _smartSearchButton.Width.Set(SmartSearchButtonSize, 0f);
         _smartSearchButton.Height.Set(SmartSearchButtonSize, 0f);
         Append(_smartSearchButton);
+
+        _infoButton = new AtlasLegendInfoButton();
+        _infoButton.Left.Set(InfoButtonLeft, 0f);
+        _infoButton.Top.Set(InfoButtonTop, 0f);
+        _infoButton.Width.Set(InfoButtonSize, 0f);
+        _infoButton.Height.Set(InfoButtonSize, 0f);
+        Append(_infoButton);
+
         HideCategoryButtons();
     }
 
@@ -216,7 +229,8 @@ public sealed class AtlasMapUIState : UIState
                 || _customPointCategoryButton?.ContainsPoint(mousePosition) == true
                 || _customPointCategoryButton?.IsMouseOverButton == true
                 || _cleanMapButton?.ContainsPoint(mousePosition) == true
-                || _smartSearchButton?.ContainsPoint(mousePosition) == true)
+                || _smartSearchButton?.ContainsPoint(mousePosition) == true
+                || _infoButton?.ContainsPoint(mousePosition) == true)
             || _deleteConfirmation?.ContainsPoint(mousePosition) == true
             || _customPointEditor?.ContainsPoint(mousePosition) == true;
     }
@@ -554,6 +568,7 @@ public sealed class AtlasMapUIState : UIState
         _customPointCategoryButton?.Show();
         _cleanMapButton?.Show();
         _smartSearchButton?.Show();
+        _infoButton?.Show();
     }
 
     private void HideCategoryButtons()
@@ -566,6 +581,7 @@ public sealed class AtlasMapUIState : UIState
         _customPointCategoryButton?.Hide();
         _cleanMapButton?.Hide();
         _smartSearchButton?.Hide();
+        _infoButton?.Hide();
     }
 
     private void OpenDeathDeleteConfirmation()

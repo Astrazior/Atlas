@@ -74,11 +74,7 @@ public sealed class AtlasPlayerPointRow : UIElement
 
         if (IsMouseHovering)
         {
-            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
-            {
-                AtlasPaperTooltip.Request(
-                    Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.RowTooltip"));
-            }
+            AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget);
         }
     }
     

@@ -67,11 +67,7 @@ public sealed class AtlasPylonRow : UIElement
 
         if (IsMouseHovering)
         {
-            if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
-            {
-                AtlasPaperTooltip.Request(
-                    Language.GetTextValue("Mods.Atlas.UI.Pylons.RowTooltip"));
-            }
+            AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget);
         }
     }
 

@@ -92,11 +92,9 @@ public sealed class AtlasDeathPointRow : UIElement
         var favoriteTarget = AtlasFavoriteTargetFactory.CreateDeathPoint();
         AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
 
-        if (!IsMouseHovering) return;
-        if (!AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget))
+        if (IsMouseHovering)
         {
-            AtlasPaperTooltip.Request(
-                Language.GetTextValue("Mods.Atlas.UI.DeathPoints.RowTooltip"));
+            AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget);
         }
     }
 

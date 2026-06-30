@@ -79,6 +79,8 @@ public sealed class AtlasMapUISystem : ModSystem
     {
         AtlasNpcTooltip.Clear();
         AtlasPaperTooltip.Clear();
+        AtlasControlsLegendTooltip.Clear();
+        AtlasRouteTooltip.Clear();
 
         var blockMapInput = _mapState?.IsMouseOverInterface() == true || _isInterfaceInteractionActive;
 
@@ -148,6 +150,8 @@ public sealed class AtlasMapUISystem : ModSystem
         _mapInterface?.Draw(Main.spriteBatch, new GameTime());
         AtlasNpcTooltip.DrawPending(Main.spriteBatch);
         AtlasPaperTooltip.DrawPending(Main.spriteBatch);
+        AtlasControlsLegendTooltip.DrawPending(Main.spriteBatch);
+        AtlasRouteTooltip.DrawPending(Main.spriteBatch);
     }
 
     public override void PreDrawMapIconOverlay(IReadOnlyList<IMapLayer> layers, MapOverlayDrawContext mapOverlayDrawContext)

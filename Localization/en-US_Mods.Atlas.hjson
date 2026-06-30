@@ -14,21 +14,23 @@ UI: {
 		Empty: No tiles found.
 		Scanning: Scanning revealed map...
 		Details: Found: {0} • nearest: {1}, {2} • {3} tiles
-		RowTooltip:
-			'''
-			Left click: focus map on the nearest matching tile
-			Shift+Left click: navigate to the nearest matching tile
-			'''
 	}
 
 	NavigationArrow: {
 		Distance: "{0} tiles"
-		PanelInactiveTitle: Route
-		PanelInactiveHintLine1: Shift+Click
-		PanelInactiveHintLine2: on a marker
-		PanelActiveTitle: Tracked
-		PanelActiveHint: Shift+Click: off
-		PanelActiveClear: CLEAR
+		PanelInactiveTooltip: No route selected.
+		PanelActiveTitle: Route
+		PanelActiveClearHint: Click to clear
+	}
+
+	Legend: {
+		Title: Controls
+		LeftClick: Left click
+		LeftClickDescription: focus the map on a point
+		ShiftLeftClick: Shift+Left click
+		ShiftLeftClickDescription: create a route
+		RightClick: Right click
+		RightClickDescription: edit or delete
 	}
 
 	Favorites: {
@@ -43,12 +45,6 @@ UI: {
 		Empty: No death point is currently recorded.
 		LastDeath: Last death
 		Details: "{0}, {1} • {2}"
-		RowTooltip:
-			'''
-			Left click: focus map
-			Shift+Left click: navigate to this point
-			Right click: delete
-			'''
 		JustNow: just now
 		MinutesAgo: "{0} min ago"
 		HoursAgo: "{0} h ago"
@@ -72,22 +68,12 @@ UI: {
 		ReturnPortalHome: Return portal: home
 		ReturnPortalOriginal: Return portal: original location
 		Details: Coordinates: {0}, {1}
-		RowTooltip:
-			'''
-			Left click: focus map on this point
-			Shift+Left click: navigate to this point
-			'''
 	}
 
 	Pylons: {
 		Title: Pylons
 		Empty: No placed pylons are currently available.
 		Details: Coordinates: {0}, {1}
-		RowTooltip:
-			'''
-			Left click: focus map on this pylon
-			Shift+Left click: navigate to this pylon
-			'''
 
 		Types: {
 			SurfacePurity: Forest Pylon
@@ -117,12 +103,6 @@ UI: {
 		HiddenToggle: Hide on map
 		ShowToggle: Show on map
 		Details: Coordinates: {0}, {1}
-		RowTooltip:
-			'''
-			Left click: focus map
-			Shift+Left click: navigate to this marker
-			Right click: edit
-			'''
 		Save: Save marker
 		Cancel: Close without saving
 		Delete: Delete marker
