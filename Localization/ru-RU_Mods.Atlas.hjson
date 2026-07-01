@@ -101,6 +101,16 @@ UI: {
 		NameLabel: Название
 		NamePlaceholder: Название метки
 		IconLabel: Иконка
+		PreviousIconPage: Предыдущая страница иконок
+		NextIconPage: Следующая страница иконок
+
+		IconPages: {
+			Useful: Полезное
+			Biomes: Биомы
+			PlacesAndEvents: Места и события
+			Atlas: Атлас
+		}
+
 		HiddenToggle: Скрытый (определяет видна ли метка на карте)
 		ShowToggle: Видимый (определяет видна ли метка на карте)
 		PrivateToggle: Закрытый (определяет видна точка только вам или всем игрокам)

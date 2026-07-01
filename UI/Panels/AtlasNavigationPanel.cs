@@ -405,7 +405,7 @@ public sealed class AtlasNavigationPanel : UIElement
     {
         AtlasCustomMarkerIconRenderer.Draw(
             spriteBatch,
-            AtlasCustomMarkerIconCatalog.DefaultIconKey,
+            AtlasCustomMarkerIconCatalog.CategoryIconKey,
             position,
             34f);
     }

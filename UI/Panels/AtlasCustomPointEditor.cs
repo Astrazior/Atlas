@@ -22,16 +22,20 @@ public sealed class AtlasCustomPointEditor : UIElement
     private const float LabelTopOffset = 6f;
     private const float NameInputTop = 76f;
     private const float IconGridTop = 150f;
-    private const float HiddenToggleTop = 318f;
+    private const float HiddenToggleTop = 354f;
+    private const float IconPageButtonTop = 362f;
+    private const float IconPagePreviousButtonLeft = 154f;
+    private const float IconPageNextButtonLeft = 202f;
     private const float ActionButtonTop = 414f;
     private const float ContentRightInset = 28f;
     private const float PanelWidth = 384f;
     private const float PanelHeight = 480f;
     private const float ButtonSize = 44f;
-    private const float MarkerIconButtonSize = 42f;
-    private const float MarkerIconColumnSpacing = 45f;
-    private const float MarkerIconRowSpacing = 44f;
-    private const int MarkerIconGridColumns = 7;
+    private const float IconPageButtonSize = 28f;
+    private const float MarkerIconButtonSize = 30f;
+    private const float MarkerIconColumnSpacing = 32f;
+    private const float MarkerIconRowSpacing = 32f;
+    private const int MarkerIconGridColumns = 10;
     private const float SharedToggleLeft = PanelWidth - ContentRightInset - ButtonSize;
     private const float SoloSaveButtonLeft = -ButtonSize * 0.5f;
     private const float PairedSaveButtonLeft = -57f;
@@ -44,12 +48,14 @@ public sealed class AtlasCustomPointEditor : UIElement
     private readonly AtlasImageButton _saveButton;
     private readonly AtlasImageButton? _deleteButton;
     private readonly List<UIElement> _editControls = [];
+    private readonly List<UIElement> _iconButtons = [];
     private readonly Action _close;
     private readonly Action _changed;
     private readonly string _defaultName;
     private readonly int? _pointId;
     private readonly Vector2 _worldPosition;
     private string _selectedIconKey;
+    private int _iconPageIndex;
     private bool _confirmDelete;
 
     public AtlasCustomPointEditor(
@@ -62,6 +68,9 @@ public sealed class AtlasCustomPointEditor : UIElement
         _pointId = point?.Id;
         _worldPosition = point?.WorldPosition ?? worldPosition;
         _selectedIconKey = point?.IconKey ?? AtlasCustomMarkerIconCatalog.DefaultIconKey;
+        _iconPageIndex = point is null
+            ? 0
+            : AtlasCustomMarkerIconCatalog.GetPageIndex(_selectedIconKey);
         _defaultName = defaultName;
         _close = close;
         _changed = changed;
@@ -81,21 +90,29 @@ public sealed class AtlasCustomPointEditor : UIElement
         Append(_nameInput);
         _editControls.Add(_nameInput);
 
-        for (var i = 0; i < AtlasCustomMarkerIconCatalog.Icons.Length; i++)
-        {
-            var icon = AtlasCustomMarkerIconCatalog.Icons[i];
-            var row = i / MarkerIconGridColumns;
-            var iconButton = new AtlasMarkerIconButton(
-                icon.Key,
-                () => _selectedIconKey,
-                key => _selectedIconKey = key);
-            iconButton.Left.Set(ContentLeft + i % MarkerIconGridColumns * MarkerIconColumnSpacing, 0f);
-            iconButton.Top.Set(IconGridTop + row * MarkerIconRowSpacing, 0f);
-            iconButton.Width.Set(MarkerIconButtonSize, 0f);
-            iconButton.Height.Set(MarkerIconButtonSize, 0f);
-            Append(iconButton);
-            _editControls.Add(iconButton);
-        }
+        var previousIconPageButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/left",
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.PreviousIconPage"),
+            ShowPreviousIconPage);
+        previousIconPageButton.Left.Set(IconPagePreviousButtonLeft, 0f);
+        previousIconPageButton.Top.Set(IconPageButtonTop, 0f);
+        previousIconPageButton.Width.Set(IconPageButtonSize, 0f);
+        previousIconPageButton.Height.Set(IconPageButtonSize, 0f);
+        Append(previousIconPageButton);
+        _editControls.Add(previousIconPageButton);
+
+        var nextIconPageButton = new AtlasImageButton(
+            "Atlas/Assets/UI/Buttons/right",
+            () => Language.GetTextValue("Mods.Atlas.UI.CustomPoints.NextIconPage"),
+            ShowNextIconPage);
+        nextIconPageButton.Left.Set(IconPageNextButtonLeft, 0f);
+        nextIconPageButton.Top.Set(IconPageButtonTop, 0f);
+        nextIconPageButton.Width.Set(IconPageButtonSize, 0f);
+        nextIconPageButton.Height.Set(IconPageButtonSize, 0f);
+        Append(nextIconPageButton);
+        _editControls.Add(nextIconPageButton);
+
+        RebuildIconButtons();
 
         _hiddenToggle = new AtlasToggleBox(
             point?.Hidden ?? false,
@@ -208,6 +225,14 @@ public sealed class AtlasCustomPointEditor : UIElement
             new Vector2(bounds.X + ContentLeft, bounds.Y + 121f + LabelTopOffset),
             AtlasTheme.InkDialogText,
             0.68f);
+
+        DrawCenteredText(
+            spriteBatch,
+            Language.GetTextValue(AtlasCustomMarkerIconCatalog.GetPage(_iconPageIndex).TitleKey),
+            bounds.Center.X,
+            bounds.Y + 125f,
+            AtlasTheme.InkDialogTitle,
+            0.62f);
     }
 
     private void Save()
@@ -306,6 +331,48 @@ public sealed class AtlasCustomPointEditor : UIElement
         AtlasUISounds.PlayMarkerDelete();
         _changed();
         _close();
+    }
+
+    private void ShowPreviousIconPage()
+    {
+        _iconPageIndex = (_iconPageIndex + AtlasCustomMarkerIconCatalog.Pages.Length - 1)
+            % AtlasCustomMarkerIconCatalog.Pages.Length;
+        RebuildIconButtons();
+    }
+
+    private void ShowNextIconPage()
+    {
+        _iconPageIndex = (_iconPageIndex + 1) % AtlasCustomMarkerIconCatalog.Pages.Length;
+        RebuildIconButtons();
+    }
+
+    private void RebuildIconButtons()
+    {
+        foreach (var iconButton in _iconButtons)
+        {
+            iconButton.Remove();
+            _editControls.Remove(iconButton);
+        }
+
+        _iconButtons.Clear();
+
+        var page = AtlasCustomMarkerIconCatalog.GetPage(_iconPageIndex);
+        for (var i = 0; i < page.Icons.Length; i++)
+        {
+            var icon = page.Icons[i];
+            var row = i / MarkerIconGridColumns;
+            var iconButton = new AtlasMarkerIconButton(
+                icon.Key,
+                () => _selectedIconKey,
+                key => _selectedIconKey = key);
+            iconButton.Left.Set(ContentLeft + i % MarkerIconGridColumns * MarkerIconColumnSpacing, 0f);
+            iconButton.Top.Set(IconGridTop + row * MarkerIconRowSpacing, 0f);
+            iconButton.Width.Set(MarkerIconButtonSize, 0f);
+            iconButton.Height.Set(MarkerIconButtonSize, 0f);
+            Append(iconButton);
+            _editControls.Add(iconButton);
+            _iconButtons.Add(iconButton);
+        }
     }
 
     private string ResolveName()

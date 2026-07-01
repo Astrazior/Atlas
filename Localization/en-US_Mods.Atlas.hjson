@@ -101,6 +101,16 @@ UI: {
 		NameLabel: Name
 		NamePlaceholder: Marker name
 		IconLabel: Icon
+		PreviousIconPage: Previous icon page
+		NextIconPage: Next icon page
+
+		IconPages: {
+			Useful: Useful
+			Biomes: Biomes
+			PlacesAndEvents: Places and Events
+			Atlas: Atlas
+		}
+
 		HiddenToggle: Hidden (controls whether the marker is visible on the map)
 		ShowToggle: Visible (controls whether the marker is visible on the map)
 		PrivateToggle: Closed (controls whether the point is visible only to you or to all players)

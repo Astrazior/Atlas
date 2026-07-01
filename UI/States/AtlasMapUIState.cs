@@ -561,7 +561,7 @@ public sealed class AtlasMapUIState : UIState
     {
         AtlasCustomMarkerIconRenderer.Draw(
             spriteBatch,
-            AtlasCustomMarkerIconCatalog.DefaultIconKey,
+            AtlasCustomMarkerIconCatalog.CategoryIconKey,
             new Vector2(bounds.X + 20f, bounds.Y + 18f),
             30f,
             iconColor.A / 255f);
