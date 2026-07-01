@@ -9,6 +9,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
 using Terraria.ModLoader.IO;
 
 namespace Atlas.Systems;
@@ -175,16 +176,14 @@ public sealed class AtlasMultiplayerSystem : ModSystem
 
     public static void ToggleShowMarkerOwners()
     {
-        var config = ModContent.GetInstance<AtlasClientConfig>();
-        config.ShowMarkerOwners = !config.ShowMarkerOwners;
+        SaveClientConfigChange(config => config.ShowMarkerOwners = !config.ShowMarkerOwners);
         AtlasCustomPointSystem.NotifyVisibilityChanged();
         Version++;
     }
 
     public static void ToggleShowOtherPlayersMarkers()
     {
-        var config = ModContent.GetInstance<AtlasClientConfig>();
-        config.ShowOtherPlayersMarkers = !config.ShowOtherPlayersMarkers;
+        SaveClientConfigChange(config => config.ShowOtherPlayersMarkers = !config.ShowOtherPlayersMarkers);
         AtlasCustomPointSystem.NotifyVisibilityChanged();
         Version++;
     }
@@ -460,6 +459,14 @@ public sealed class AtlasMultiplayerSystem : ModSystem
         packet.Write(identityId);
         packet.Write((byte)role);
         packet.Send();
+    }
+
+    private static void SaveClientConfigChange(Action<AtlasClientConfig> applyChange)
+    {
+        var config = ModContent.GetInstance<AtlasClientConfig>();
+        var pendingConfig = (AtlasClientConfig)ConfigManager.GeneratePopulatedClone(config);
+        applyChange(pendingConfig);
+        config.SaveChanges(pendingConfig, static (_, _) => { }, silent: true, broadcast: false);
     }
 
     private static void SendFullMarkerSync(int toClient)
