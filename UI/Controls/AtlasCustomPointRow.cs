@@ -7,7 +7,9 @@ using Atlas.UI.Rendering;
 using Atlas.UI.Styling;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Graphics;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.Localization;
 using Terraria.UI;
 
@@ -15,6 +17,11 @@ namespace Atlas.UI.Controls;
 
 public sealed class AtlasCustomPointRow : UIElement
 {
+    private const float TextLeft = 53f;
+    private const float TitleTop = 9f;
+    private const float DetailsTop = 31f;
+    private const float DetailsScale = 0.58f;
+    private const float FavoriteButtonReservedWidth = 58f;
     private readonly AtlasCustomPointInfo _info;
     private readonly Action<AtlasCustomPointInfo> _requestEdit;
 
@@ -56,17 +63,19 @@ public sealed class AtlasCustomPointRow : UIElement
         DrawText(
             spriteBatch,
             _info.Name,
-            new Vector2(bounds.X + 53f, bounds.Y + 9f),
+            new Vector2(bounds.X + TextLeft, bounds.Y + TitleTop),
             AtlasTheme.RowTitleText,
             0.75f);
 
         var position = _info.WorldPosition.ToTileCoordinates();
+        var detailsMaxWidth = bounds.Width - TextLeft - FavoriteButtonReservedWidth;
         DrawText(
             spriteBatch,
             ResolveDetails(position.X, position.Y),
-            new Vector2(bounds.X + 53f, bounds.Y + 31f),
+            new Vector2(bounds.X + TextLeft, bounds.Y + DetailsTop),
             AtlasTheme.RowSecondaryText,
-            0.58f);
+            DetailsScale,
+            detailsMaxWidth);
 
         var favoriteTarget = AtlasFavoriteTargetFactory.CreateCustomPoint(_info.Id);
         AtlasFavoriteButtonRenderer.Draw(spriteBatch, bounds, favoriteTarget);
@@ -126,13 +135,30 @@ public sealed class AtlasCustomPointRow : UIElement
         string text,
         Vector2 position,
         Color color,
-        float scale)
+        float scale,
+        float? maxWidth = null)
     {
+        if (maxWidth is not null)
+        {
+            scale = FitScale(FontAssets.MouseText.Value, text, scale, maxWidth.Value);
+        }
+
         Utils.DrawBorderString(
             spriteBatch,
             text,
             position,
             color,
             scale);
+    }
+
+    private static float FitScale(DynamicSpriteFont font, string text, float scale, float maxWidth)
+    {
+        var textWidth = font.MeasureString(text).X;
+        if (textWidth <= 0f || textWidth * scale <= maxWidth)
+        {
+            return scale;
+        }
+
+        return maxWidth / textWidth;
     }
 }

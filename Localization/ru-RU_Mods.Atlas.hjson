@@ -68,13 +68,13 @@ UI: {
 		BedSpawn: Кровать
 		ReturnPortalHome: Портал возврата: дом
 		ReturnPortalOriginal: Портал возврата: место использования
-		Details: Координаты: {0}, {1}
+		Details: "{0}, {1}"
 	}
 
 	Pylons: {
 		Title: Пилоны
 		Empty: В мире сейчас нет установленных пилонов.
-		Details: Координаты: {0}, {1}
+		Details: "{0}, {1}"
 
 		Types: {
 			SurfacePurity: Лесной пилон
@@ -115,8 +115,8 @@ UI: {
 		ShowToggle: Видимый (определяет видна ли метка на карте)
 		PrivateToggle: Закрытый (определяет видна точка только вам или всем игрокам)
 		SharedToggle: Открытый (определяет видна точка только вам или всем игрокам)
-		Details: Координаты: {0}, {1}
-		DetailsWithOwner: Координаты: {0}, {1} • основатель: {2}
+		Details: "{0}, {1}"
+		DetailsWithOwner: "{0}, {1} • {2}"
 		Save: Сохранить метку
 		Cancel: Закрыть без сохранения
 		Delete: Удалить метку
@@ -184,7 +184,7 @@ UI: {
 	}
 
 	Tooltips: {
-		Coordinates: Координаты: {0}
+		Coordinates: "{0}"
 		Biome: Примерный биом: {0}
 		Distance: Расстояние от игрока: {0} блоков
 	}
@@ -192,20 +192,15 @@ UI: {
 
 Configs: {
 	AtlasClientConfig: {
-		// DisplayName: Atlas Client Config
-
-		IdentityId: {
-			// Label: Identity Id
-			// Tooltip: ""
-		}
+		DisplayName: Атлас: клиентские настройки
 
 		ShowMarkerOwners: {
-			// Label: Show Marker Owners
+			Label: Показывать владельца метки
 			// Tooltip: ""
 		}
 
 		ShowOtherPlayersMarkers: {
-			// Label: Show Other Players Markers
+			Label: Показывать чужие общие метки
 			// Tooltip: ""
 		}
 	}

@@ -68,13 +68,13 @@ UI: {
 		BedSpawn: Bed
 		ReturnPortalHome: Return portal: home
 		ReturnPortalOriginal: Return portal: original location
-		Details: Coordinates: {0}, {1}
+		Details: "{0}, {1}"
 	}
 
 	Pylons: {
 		Title: Pylons
 		Empty: No placed pylons are currently available.
-		Details: Coordinates: {0}, {1}
+		Details: "{0}, {1}"
 
 		Types: {
 			SurfacePurity: Forest Pylon
@@ -115,8 +115,8 @@ UI: {
 		ShowToggle: Visible (controls whether the marker is visible on the map)
 		PrivateToggle: Closed (controls whether the point is visible only to you or to all players)
 		SharedToggle: Open (controls whether the point is visible only to you or to all players)
-		Details: Coordinates: {0}, {1}
-		DetailsWithOwner: Coordinates: {0}, {1} • creator: {2}
+		Details: "{0}, {1}"
+		DetailsWithOwner: "{0}, {1} • {2}"
 		Save: Save marker
 		Cancel: Close without saving
 		Delete: Delete marker
@@ -184,7 +184,7 @@ UI: {
 	}
 
 	Tooltips: {
-		Coordinates: Coordinates: {0}
+		Coordinates: "{0}"
 		Biome: Approximate biome: {0}
 		Distance: Distance from player: {0} tiles
 	}
@@ -193,11 +193,6 @@ UI: {
 Configs: {
 	AtlasClientConfig: {
 		DisplayName: Atlas Client Config
-
-		IdentityId: {
-			Label: Identity Id
-			Tooltip: ""
-		}
 
 		ShowMarkerOwners: {
 			Label: Show Marker Owners
