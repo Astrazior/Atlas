@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -245,3 +247,4 @@ public static class AtlasCustomMarkerIconCatalog
         return icons.ToArray();
     }
 }
+#pragma warning restore CS8632

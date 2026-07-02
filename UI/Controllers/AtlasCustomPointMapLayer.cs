@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using Atlas.Data.Models;
 using Atlas.Data.Resolvers;
@@ -119,3 +121,4 @@ public sealed class AtlasCustomPointMapLayer : ModMapLayer
             texture.Height / (float)BestiaryFilterIconRows);
     }
 }
+#pragma warning restore CS8632

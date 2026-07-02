@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -123,3 +125,4 @@ public static class AtlasPaperTooltip
         return lines.Count == 0 ? [string.Empty] : lines;
     }
 }
+#pragma warning restore CS8632

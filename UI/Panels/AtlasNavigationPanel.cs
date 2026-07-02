@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -961,3 +963,4 @@ public sealed class AtlasNavigationPanel : UIElement
         };
     }
 }
+#pragma warning restore CS8632

@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -85,16 +87,6 @@ public sealed class AtlasFavoriteSystem : ModSystem
         return !string.IsNullOrWhiteSpace(target.Key);
     }
 
-    private static TagCompound ToTag(AtlasFavoriteEntry favorite)
-    {
-        return new TagCompound
-        {
-            ["kind"] = favorite.Target.Kind.ToString(),
-            ["key"] = favorite.Target.Key,
-            ["order"] = favorite.Order
-        };
-    }
-
     private static AtlasFavoriteEntry? FromTag(TagCompound tag)
     {
         if (!Enum.TryParse(tag.GetString("kind"), out AtlasFavoriteTargetKind kind))
@@ -113,3 +105,4 @@ public sealed class AtlasFavoriteSystem : ModSystem
             Math.Max(0, tag.GetInt("order")));
     }
 }
+#pragma warning restore CS8632

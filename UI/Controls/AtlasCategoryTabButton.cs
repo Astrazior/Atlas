@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using Atlas.UI.Styling;
 using Atlas.UI.Tooltips;
@@ -157,3 +159,4 @@ public sealed class AtlasCategoryTabButton : UIElement
             : AtlasTheme.TabInactive;
     }
 }
+#pragma warning restore CS8632

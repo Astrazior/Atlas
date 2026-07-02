@@ -1,3 +1,5 @@
+#pragma warning disable CS8632 // tModLoader's in-game compiler does not honor the project nullable context.
+
 using System;
 using Atlas.Data.Models;
 using Atlas.Data.Resolvers;
@@ -193,14 +195,6 @@ public static class AtlasNpcTooltip
             0.62f);
     }
 
-    private static void DrawRowIcon(
-        SpriteBatch spriteBatch,
-        Rectangle bounds,
-        Texture2D texture)
-    {
-        DrawIconAt(spriteBatch, texture, new Vector2(bounds.X + 11f, bounds.Center.Y));
-    }
-
     private static void DrawIconAt(
         SpriteBatch spriteBatch,
         Texture2D texture,
@@ -278,3 +272,4 @@ public static class AtlasNpcTooltip
             0f);
     }
 }
+#pragma warning restore CS8632
