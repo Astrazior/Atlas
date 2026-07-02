@@ -1,11 +1,17 @@
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Atlas.Data.Models;
 using Atlas.UI;
 using Atlas.UI.Controllers;
 using Atlas.UI.Controls;
 using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using MonoMod.RuntimeDetour;
 using Terraria;
+using Terraria.Graphics;
+using Terraria.Graphics.Renderers;
 using Terraria.GameInput;
 using Terraria.Map;
 using Terraria.ModLoader;
@@ -24,14 +30,63 @@ public sealed class AtlasMapUISystem : ModSystem
     private bool _wasLeftMouseDown;
     private bool _wasRightMouseDown;
     private bool _isInterfaceInteractionActive;
-    private readonly bool[] _npcActiveStates = new bool[Main.maxNPCs];
-    private readonly bool[] _playerActiveStates = new bool[Main.maxPlayers];
-    private readonly bool[] _playerDeathStates = new bool[Main.maxPlayers];
+    private Hook? _drawNpcHeadFriendlyHook;
+    private Hook? _drawNpcHeadBossHook;
+    private Hook? _drawPlayerDeathMarkerHook;
+    private Hook? _drawPlayerHeadHook;
+    private Hook? _drawPotionOfReturnOriginalUsePositionHook;
+    private Hook? _drawPotionOfReturnHomePositionHook;
+    private static bool _suppressVanillaMapMarkers;
     private Vector2 _customPointWorldPosition;
     private AtlasCustomPointInfo? _customPointToTrack;
     private AtlasCustomPointInfo? _customPointToEdit;
-    private Vector2? _potionOfReturnOriginalUsePosition;
-    private Vector2? _potionOfReturnHomePosition;
+
+    private delegate void OrigDrawNpcHeadFriendly(
+        Entity theNpc,
+        byte alpha,
+        float headScale,
+        SpriteEffects direction,
+        int townHeadId,
+        float x,
+        float y);
+
+    private delegate void OrigDrawNpcHeadBoss(
+        Entity theNpc,
+        byte alpha,
+        float headScale,
+        float rotation,
+        SpriteEffects effects,
+        int bossHeadId,
+        float x,
+        float y);
+
+    private delegate bool OrigDrawPlayerDeathMarker(
+        float x,
+        float y,
+        float scale,
+        float left,
+        float top,
+        float headScale,
+        int playerIndex);
+
+    private delegate void OrigDrawPlayerHead(
+        MapHeadRenderer self,
+        Camera camera,
+        Player drawPlayer,
+        Vector2 position,
+        float alpha,
+        float scale,
+        Color borderColor);
+
+    private delegate void OrigDrawPotionOfReturnMapIcon(
+        Main self,
+        SpriteBatch spriteBatch,
+        Vector2 mapTopLeft,
+        Vector2 mapX2Y2AndOff,
+        Rectangle? mapRectangle,
+        float mapScale,
+        float drawScale,
+        ref string mouseTextString);
 
     public override void Load()
     {
@@ -46,11 +101,19 @@ public sealed class AtlasMapUISystem : ModSystem
         _mapInterface = new UserInterface();
         _mapInterface.SetState(_mapState);
         On_Main.DrawMap += DrawMap;
+        HookVanillaMapMarkers();
     }
 
     public override void Unload()
     {
         On_Main.DrawMap -= DrawMap;
+        _drawNpcHeadFriendlyHook?.Dispose();
+        _drawNpcHeadBossHook?.Dispose();
+        _drawPlayerDeathMarkerHook?.Dispose();
+        _drawPlayerHeadHook?.Dispose();
+        _drawPotionOfReturnOriginalUsePositionHook?.Dispose();
+        _drawPotionOfReturnHomePositionHook?.Dispose();
+        _suppressVanillaMapMarkers = false;
         AtlasMapFocusMarkerController.Clear();
         _mapInterface = null;
         _mapState = null;
@@ -216,7 +279,7 @@ public sealed class AtlasMapUISystem : ModSystem
 
         if (!blockMapInput)
         {
-            DrawMapWithCleanMapState(orig, self, gameTime);
+            DrawMapWithCleanMapMarkerSuppression(orig, self, gameTime);
             return;
         }
 
@@ -237,7 +300,7 @@ public sealed class AtlasMapUISystem : ModSystem
 
         try
         {
-            DrawMapWithCleanMapState(orig, self, gameTime);
+            DrawMapWithCleanMapMarkerSuppression(orig, self, gameTime);
         }
         finally
         {
@@ -250,7 +313,7 @@ public sealed class AtlasMapUISystem : ModSystem
         }
     }
 
-    private void DrawMapWithCleanMapState(On_Main.orig_DrawMap orig, Main self, GameTime gameTime)
+    private static void DrawMapWithCleanMapMarkerSuppression(On_Main.orig_DrawMap orig, Main self, GameTime gameTime)
     {
         if (!AtlasCleanMapSystem.IsActive)
         {
@@ -258,55 +321,158 @@ public sealed class AtlasMapUISystem : ModSystem
             return;
         }
 
-        HideVanillaOverlayState();
+        var previousValue = _suppressVanillaMapMarkers;
+        _suppressVanillaMapMarkers = true;
         try
         {
             orig(self, gameTime);
         }
         finally
         {
-            RestoreVanillaOverlayState();
+            _suppressVanillaMapMarkers = previousValue;
         }
     }
 
-    private void HideVanillaOverlayState()
+    private void HookVanillaMapMarkers()
     {
-        for (var i = 0; i < Main.maxNPCs; i++)
-        {
-            _npcActiveStates[i] = Main.npc[i].active;
-            Main.npc[i].active = false;
-        }
+        const BindingFlags staticFlags = BindingFlags.Static | BindingFlags.NonPublic;
+        const BindingFlags instanceFlags = BindingFlags.Instance | BindingFlags.NonPublic;
 
-        for (var i = 0; i < Main.maxPlayers; i++)
-        {
-            _playerActiveStates[i] = Main.player[i].active;
-            _playerDeathStates[i] = Main.player[i].showLastDeath;
-            Main.player[i].active = false;
-            Main.player[i].showLastDeath = false;
-        }
-
-        var localPlayer = Main.LocalPlayer;
-        _potionOfReturnOriginalUsePosition = localPlayer.PotionOfReturnOriginalUsePosition;
-        _potionOfReturnHomePosition = localPlayer.PotionOfReturnHomePosition;
-        localPlayer.PotionOfReturnOriginalUsePosition = null;
-        localPlayer.PotionOfReturnHomePosition = null;
+        _drawNpcHeadFriendlyHook = new Hook(
+            RequireMethod(typeof(Main), "DrawNPCHeadFriendly", staticFlags),
+            DrawNpcHeadFriendly);
+        _drawNpcHeadBossHook = new Hook(
+            RequireMethod(typeof(Main), "DrawNPCHeadBoss", staticFlags),
+            DrawNpcHeadBoss);
+        _drawPlayerDeathMarkerHook = new Hook(
+            RequireMethod(typeof(Main), nameof(DrawPlayerDeathMarker), staticFlags),
+            DrawPlayerDeathMarker);
+        _drawPlayerHeadHook = new Hook(
+            RequireMethod(typeof(MapHeadRenderer), nameof(MapHeadRenderer.DrawPlayerHead), BindingFlags.Instance | BindingFlags.Public),
+            DrawPlayerHead);
+        _drawPotionOfReturnOriginalUsePositionHook = new Hook(
+            RequireMethod(typeof(Main), "DrawMapIcons_PotionOfReturnAppearAfterUsePosition", instanceFlags),
+            DrawPotionOfReturnOriginalUsePosition);
+        _drawPotionOfReturnHomePositionHook = new Hook(
+            RequireMethod(typeof(Main), "DrawMapIcons_PotionOfReturnHomePosition", instanceFlags),
+            DrawPotionOfReturnHomePosition);
     }
 
-    private void RestoreVanillaOverlayState()
+    private static MethodInfo RequireMethod(Type type, string name, BindingFlags bindingFlags)
     {
-        for (var i = 0; i < Main.maxNPCs; i++)
+        return type.GetMethod(name, bindingFlags)
+            ?? throw new MissingMethodException(type.FullName, name);
+    }
+
+    private static bool ShouldSuppressVanillaMapMarker()
+    {
+        return _suppressVanillaMapMarkers;
+    }
+
+    private static void DrawNpcHeadFriendly(
+        OrigDrawNpcHeadFriendly orig,
+        Entity theNpc,
+        byte alpha,
+        float headScale,
+        SpriteEffects direction,
+        int townHeadId,
+        float x,
+        float y)
+    {
+        if (ShouldSuppressVanillaMapMarker())
         {
-            Main.npc[i].active = _npcActiveStates[i];
+            return;
         }
 
-        for (var i = 0; i < Main.maxPlayers; i++)
+        orig(theNpc, alpha, headScale, direction, townHeadId, x, y);
+    }
+
+    private static void DrawNpcHeadBoss(
+        OrigDrawNpcHeadBoss orig,
+        Entity theNpc,
+        byte alpha,
+        float headScale,
+        float rotation,
+        SpriteEffects effects,
+        int bossHeadId,
+        float x,
+        float y)
+    {
+        if (ShouldSuppressVanillaMapMarker())
         {
-            Main.player[i].active = _playerActiveStates[i];
-            Main.player[i].showLastDeath = _playerDeathStates[i];
+            return;
         }
 
-        var localPlayer = Main.LocalPlayer;
-        localPlayer.PotionOfReturnOriginalUsePosition = _potionOfReturnOriginalUsePosition;
-        localPlayer.PotionOfReturnHomePosition = _potionOfReturnHomePosition;
+        orig(theNpc, alpha, headScale, rotation, effects, bossHeadId, x, y);
+    }
+
+    private static bool DrawPlayerDeathMarker(
+        OrigDrawPlayerDeathMarker orig,
+        float x,
+        float y,
+        float scale,
+        float left,
+        float top,
+        float headScale,
+        int playerIndex)
+    {
+        return !ShouldSuppressVanillaMapMarker()
+            && orig(x, y, scale, left, top, headScale, playerIndex);
+    }
+
+    private static void DrawPlayerHead(
+        OrigDrawPlayerHead orig,
+        MapHeadRenderer self,
+        Camera camera,
+        Player drawPlayer,
+        Vector2 position,
+        float alpha,
+        float scale,
+        Color borderColor)
+    {
+        if (ShouldSuppressVanillaMapMarker())
+        {
+            return;
+        }
+
+        orig(self, camera, drawPlayer, position, alpha, scale, borderColor);
+    }
+
+    private static void DrawPotionOfReturnOriginalUsePosition(
+        OrigDrawPotionOfReturnMapIcon orig,
+        Main self,
+        SpriteBatch spriteBatch,
+        Vector2 mapTopLeft,
+        Vector2 mapX2Y2AndOff,
+        Rectangle? mapRectangle,
+        float mapScale,
+        float drawScale,
+        ref string mouseTextString)
+    {
+        if (ShouldSuppressVanillaMapMarker())
+        {
+            return;
+        }
+
+        orig(self, spriteBatch, mapTopLeft, mapX2Y2AndOff, mapRectangle, mapScale, drawScale, ref mouseTextString);
+    }
+
+    private static void DrawPotionOfReturnHomePosition(
+        OrigDrawPotionOfReturnMapIcon orig,
+        Main self,
+        SpriteBatch spriteBatch,
+        Vector2 mapTopLeft,
+        Vector2 mapX2Y2AndOff,
+        Rectangle? mapRectangle,
+        float mapScale,
+        float drawScale,
+        ref string mouseTextString)
+    {
+        if (ShouldSuppressVanillaMapMarker())
+        {
+            return;
+        }
+
+        orig(self, spriteBatch, mapTopLeft, mapX2Y2AndOff, mapRectangle, mapScale, drawScale, ref mouseTextString);
     }
 }
