@@ -1,1 +1,1 @@
-Modify this file with a description of your mod.
+Atlas adds a convenient navigation panel for the Terraria map: Markers, Route, Favorites, Smart Search, Player, Pylons, Town NPCs, Death points, and Multiplayer support.

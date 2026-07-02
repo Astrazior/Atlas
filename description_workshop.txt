@@ -1,1 +1,16 @@
-This description will show up on the steam page, check out https://steamcommunity.com/comment/Guide/formattinghelp.
+[h1]Atlas[/h1]
+Atlas adds a convenient navigation panel for the Terraria map. The mod helps you navigate the world faster, save important places, and work with Markers in singleplayer and multiplayer.
+
+[h2]Features[/h2]
+[list]
+[*]Custom Markers with Marker name, Icon, Visible / Hidden state, and Closed / Open access.
+[*]Route to the selected point directly on the map.
+[*]Favorites for quick access to important places.
+[*]Town NPCs, Pylons, Player, and Death points lists.
+[*]Smart Search for found objects on the revealed map.
+[*]Multiplayer roles and Player permissions for creating and editing Markers.
+[*]Hide map overlays / Show map overlays for a cleaner map view.
+[/list]
+
+[h1]Links[/h1]
+[url=https://github.com/Astrazior/Atlas]GitHub[/url]
