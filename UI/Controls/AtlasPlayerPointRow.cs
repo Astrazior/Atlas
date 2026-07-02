@@ -223,7 +223,7 @@ public sealed class AtlasPlayerPointRow : UIElement
             }
         }
 
-        AtlasMapFocusController.HandlePointClick(_info.WorldPosition, _info.DisplayName);
+        AtlasMapFocusController.HandlePlayerClick(_info.PlayerSlot, _info.WorldPosition, _info.DisplayName);
     }
 }
 #pragma warning restore CS8632

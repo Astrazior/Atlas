@@ -45,6 +45,33 @@ public static class AtlasMapFocusController
         Focus(npc.Center);
     }
 
+    public static void HandlePlayerClick(int playerSlot, Vector2 fallbackWorldPosition, string displayName)
+    {
+        if (playerSlot < 0)
+        {
+            HandlePointClick(fallbackWorldPosition, displayName);
+            return;
+        }
+
+        if (!TryResolvePlayer(playerSlot, out var player))
+        {
+            return;
+        }
+
+        if (IsShiftHeld())
+        {
+            if (AtlasNavigationTargetSystem.TogglePlayer(playerSlot, displayName))
+            {
+                CloseFullscreenMap();
+            }
+
+            AtlasUISounds.PlayToMarker();
+            return;
+        }
+
+        Focus(player.Center);
+    }
+
     private static void Focus(Vector2 worldPosition)
     {
         if (!Main.mapFullscreen)
@@ -72,6 +99,18 @@ public static class AtlasMapFocusController
         }
 
         npc = null!;
+        return false;
+    }
+
+    private static bool TryResolvePlayer(int playerSlot, out Player player)
+    {
+        if (playerSlot is >= 0 and < Main.maxPlayers)
+        {
+            player = Main.player[playerSlot];
+            return player.active;
+        }
+
+        player = null!;
         return false;
     }
 

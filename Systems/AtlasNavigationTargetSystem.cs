@@ -19,7 +19,8 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
     private enum NavigationTargetKind
     {
         WorldPosition,
-        TownNpc
+        TownNpc,
+        Player
     }
 
     private const string ArrowTexturePath = "Atlas/Assets/UI/Frames/arrow";
@@ -47,6 +48,8 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
     private static NavigationTargetKind _targetKind;
     private static int _targetNpcId = -1;
     private static int _targetNpcType = -1;
+    private static int _targetPlayerSlot = -1;
+    private static string _targetPlayerName = string.Empty;
     private static Vector2 _worldPosition;
     private static string _displayName = string.Empty;
 
@@ -95,6 +98,31 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         return true;
     }
 
+    public static bool TogglePlayer(int playerSlot, string displayName)
+    {
+        if (!TryResolvePlayer(playerSlot, out var player))
+        {
+            return false;
+        }
+
+        if (Active
+            && _targetKind == NavigationTargetKind.Player
+            && _targetPlayerSlot == playerSlot
+            && string.Equals(_targetPlayerName, player.name, StringComparison.Ordinal))
+        {
+            Clear();
+            return false;
+        }
+
+        SetActiveTarget(
+            NavigationTargetKind.Player,
+            player.Center,
+            displayName,
+            targetPlayerSlot: playerSlot,
+            targetPlayerName: player.name);
+        return true;
+    }
+
     public static void Clear()
     {
         if (Active)
@@ -108,6 +136,8 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         _targetKind = NavigationTargetKind.WorldPosition;
         _targetNpcId = -1;
         _targetNpcType = -1;
+        _targetPlayerSlot = -1;
+        _targetPlayerName = string.Empty;
         _startedUpdateCount = 0;
     }
 
@@ -160,8 +190,7 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
 
         layers.Insert(mouseTextIndex, new LegacyGameInterfaceLayer(
             "Atlas: Navigation Arrow",
-            DrawNavigationArrow,
-            InterfaceScaleType.Game));
+            DrawNavigationArrow));
     }
 
     public override void OnWorldUnload()
@@ -444,11 +473,15 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         Vector2 worldPosition,
         string displayName,
         int targetNpcId = -1,
-        int targetNpcType = -1)
+        int targetNpcType = -1,
+        int targetPlayerSlot = -1,
+        string targetPlayerName = "")
     {
         _targetKind = targetKind;
         _targetNpcId = targetNpcId;
         _targetNpcType = targetNpcType;
+        _targetPlayerSlot = targetPlayerSlot;
+        _targetPlayerName = targetPlayerName;
         _worldPosition = worldPosition;
         _displayName = displayName;
         _startedUpdateCount = Main.GameUpdateCount;
@@ -470,6 +503,18 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
             _worldPosition = npc.Center;
             _displayName = npc.FullName;
         }
+        else if (_targetKind == NavigationTargetKind.Player)
+        {
+            if (!TryResolvePlayer(_targetPlayerSlot, out var player)
+                || !string.Equals(_targetPlayerName, player.name, StringComparison.Ordinal))
+            {
+                worldPosition = _worldPosition;
+                displayName = _displayName;
+                return false;
+            }
+
+            _worldPosition = player.Center;
+        }
 
         worldPosition = _worldPosition;
         displayName = _displayName;
@@ -485,6 +530,18 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         }
 
         npc = null!;
+        return false;
+    }
+
+    private static bool TryResolvePlayer(int playerSlot, out Player player)
+    {
+        if (playerSlot is >= 0 and < Main.maxPlayers)
+        {
+            player = Main.player[playerSlot];
+            return player.active;
+        }
+
+        player = null!;
         return false;
     }
 
