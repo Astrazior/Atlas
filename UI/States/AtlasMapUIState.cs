@@ -518,11 +518,6 @@ public sealed class AtlasMapUIState : UIState
     private static void DrawPlayerCategoryIcon(SpriteBatch spriteBatch, Rectangle bounds, Color iconColor)
     {
         var center = new Vector2(bounds.X + 20f, bounds.Y + 18f);
-        
-        if (AtlasPlayerHeadRenderer.TryDraw(center, 1f, iconColor.A / 255f))
-        {
-            return;
-        }
 
         Main.instance.LoadItem(ItemID.GPS);
         var icon = TextureAssets.Item[ItemID.GPS].Value;

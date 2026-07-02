@@ -7,6 +7,7 @@ using Atlas.Data.Models;
 using Atlas.UI;
 using Atlas.UI.Controllers;
 using Atlas.UI.Controls;
+using Atlas.UI.Rendering;
 using Atlas.UI.Tooltips;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -217,6 +218,9 @@ public sealed class AtlasMapUISystem : ModSystem
         }
 
         _mapInterface?.Draw(Main.spriteBatch, new GameTime());
+
+        AtlasPlayerHeadRenderer.Flush();
+
         AtlasNpcTooltip.DrawPending(Main.spriteBatch);
         AtlasPaperTooltip.DrawPending(Main.spriteBatch);
         AtlasControlsLegendTooltip.DrawPending(Main.spriteBatch);

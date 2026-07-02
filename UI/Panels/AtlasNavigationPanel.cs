@@ -395,11 +395,6 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private static void DrawPlayerHeadHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
     {
-        if (AtlasPlayerHeadRenderer.TryDraw(position, 1f))
-        {
-            return;
-        }
-
         DrawItemHeaderIcon(spriteBatch, position, ItemID.GPS);
     }
 

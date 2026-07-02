@@ -105,7 +105,7 @@ public sealed class AtlasPlayerPointRow : UIElement
         switch (_info.IconKind)
         {
             case AtlasPlayerPointIconKind.PlayerHead:
-                DrawPlayerHeadIcon(spriteBatch, center);
+                DrawPlayerHeadIcon(center);
                 break;
 
             case AtlasPlayerPointIconKind.SpawnPoint:
@@ -124,16 +124,16 @@ public sealed class AtlasPlayerPointRow : UIElement
         }
     }
 
-    private void DrawPlayerHeadIcon(SpriteBatch spriteBatch, Vector2 center)
+    private void DrawPlayerHeadIcon(Vector2 center)
     {
-        if (_info.PlayerSlot >= 0
-            ? AtlasPlayerHeadRenderer.TryDraw(_info.PlayerSlot, center, 1f)
-            : AtlasPlayerHeadRenderer.TryDraw(center, 1f))
+        if (_info.PlayerSlot >= 0)
         {
-            return;
+            AtlasPlayerHeadRenderer.Queue(_info.PlayerSlot, center, 1f);
         }
-
-        DrawFallbackItemIcon(spriteBatch, center);
+        else
+        {
+            AtlasPlayerHeadRenderer.Queue(center, 1f);
+        }
     }
 
     private void DrawTextureAssetOrFallback(

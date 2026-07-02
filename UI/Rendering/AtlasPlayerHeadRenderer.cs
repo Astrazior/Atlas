@@ -1,48 +1,119 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using Terraria.ModLoader;
 
 namespace Atlas.UI.Rendering;
 
 internal static class AtlasPlayerHeadRenderer
 {
-    public static bool TryDraw(Vector2 center, float scale, float opacity = 1f)
+    private readonly struct DrawRequest(Player player, Vector2 center, float scale, float opacity)
     {
-        return TryDraw(Main.LocalPlayer, center, scale, opacity);
+        public readonly Player Player = player;
+        public readonly Vector2 Center = center;
+        public readonly float Scale = scale;
+        public readonly float Opacity = opacity;
     }
 
-    public static bool TryDraw(int playerSlot, Vector2 center, float scale, float opacity = 1f)
+    private static readonly List<DrawRequest> Requests = [];
+
+    public static void Queue(Vector2 center, float scale, float opacity = 1f)
     {
-        return playerSlot is >= 0 and < Main.maxPlayers && TryDraw(Main.player[playerSlot], center, scale, opacity);
+        Queue(Main.LocalPlayer, center, scale, opacity);
     }
 
-    private static bool TryDraw(Player player, Vector2 center, float scale, float opacity)
+    public static void Queue(int playerSlot, Vector2 center, float scale, float opacity = 1f)
+    {
+        if (playerSlot is < 0 or >= Main.maxPlayers)
+            return;
+
+        Queue(Main.player[playerSlot], center, scale, opacity);
+    }
+
+    public static void Queue(Player player, Vector2 center, float scale, float opacity = 1f)
     {
         if (!player.active)
-        {
-            return false;
-        }
+            return;
+
+        opacity = MathHelper.Clamp(opacity, 0f, 1f);
+
+        if (opacity <= 0f)
+            return;
+
+        Requests.Add(new DrawRequest(player, center, scale, opacity));
+    }
+
+    public static void Flush()
+    {
+        if (Requests.Count == 0)
+            return;
 
         try
         {
-            opacity = MathHelper.Clamp(opacity, 0f, 1f);
-            if (opacity <= 0f)
+            Main.spriteBatch.End();
+
+            Main.spriteBatch.Begin(
+                SpriteSortMode.Deferred,
+                BlendState.AlphaBlend,
+                SamplerState.PointClamp,
+                DepthStencilState.None,
+                RasterizerState.CullNone,
+                null,
+                Main.UIScaleMatrix
+            );
+
+            foreach (var request in Requests)
             {
-                return false;
+                DrawCleanHead(
+                    request.Player,
+                    request.Center,
+                    request.Scale,
+                    request.Opacity
+                );
             }
-
-            var borderColor = player.team > 0 ? Main.teamColor[player.team] : Color.Black;
-            Main.MapPlayerRenderer.DrawPlayerHead(Main.Camera, player, center, opacity, scale, borderColor);
-
-            return true;
         }
-        catch (Exception exception)
+        finally
         {
-            ModContent.GetInstance<Atlas>().Logger.Debug(
-                "Failed to draw Atlas player head.",
-                exception);
-            return false;
+            Requests.Clear();
+
+            Main.spriteBatch.End();
+
+            Main.spriteBatch.Begin(
+                SpriteSortMode.Deferred,
+                BlendState.AlphaBlend,
+                SamplerState.PointClamp,
+                DepthStencilState.None,
+                RasterizerState.CullNone,
+                null,
+                Main.UIScaleMatrix
+            );
+        }
+    }
+
+    private static void DrawCleanHead(Player player, Vector2 center, float scale, float opacity)
+    {
+        var oldDisplayDollOrInanimate = player.isDisplayDollOrInanimate;
+
+        try
+        {
+            player.isDisplayDollOrInanimate = true;
+
+            using (new Main.CurrentPlayerOverride(player))
+            {
+                Main.PlayerRenderer.DrawPlayerHead(
+                    Main.Camera,
+                    player,
+                    center,
+                    opacity,
+                    scale,
+                    Color.Transparent
+                );
+            }
+        }
+        finally
+        {
+            player.isDisplayDollOrInanimate = oldDisplayDollOrInanimate;
         }
     }
 }
