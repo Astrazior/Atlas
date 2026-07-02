@@ -90,7 +90,7 @@ public sealed class AtlasNpcRow : UIElement
             return;
         }
 
-        AtlasMapFocusController.HandlePointClick(npc.Center, npc.FullName);
+        AtlasMapFocusController.HandleNpcClick(npc.whoAmI);
     }
 
     private static void DrawHeadIcon(SpriteBatch spriteBatch, Rectangle bounds, int headIndex)

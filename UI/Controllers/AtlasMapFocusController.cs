@@ -24,6 +24,27 @@ public static class AtlasMapFocusController
         Focus(worldPosition);
     }
 
+    public static void HandleNpcClick(int npcId)
+    {
+        if (!TryResolveNpc(npcId, out var npc))
+        {
+            return;
+        }
+
+        if (IsShiftHeld())
+        {
+            if (AtlasNavigationTargetSystem.ToggleNpc(npcId))
+            {
+                CloseFullscreenMap();
+            }
+
+            AtlasUISounds.PlayToMarker();
+            return;
+        }
+
+        Focus(npc.Center);
+    }
+
     private static void Focus(Vector2 worldPosition)
     {
         if (!Main.mapFullscreen)
@@ -40,6 +61,18 @@ public static class AtlasMapFocusController
     {
         return Main.keyState.IsKeyDown(Keys.LeftShift)
             || Main.keyState.IsKeyDown(Keys.RightShift);
+    }
+
+    private static bool TryResolveNpc(int npcId, out NPC npc)
+    {
+        if (npcId >= 0 && npcId < Main.maxNPCs)
+        {
+            npc = Main.npc[npcId];
+            return npc is { active: true, isLikeATownNPC: true };
+        }
+
+        npc = null!;
+        return false;
     }
 
     public static void CloseFullscreenMap()

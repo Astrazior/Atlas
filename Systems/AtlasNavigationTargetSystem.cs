@@ -14,12 +14,18 @@ namespace Atlas.Systems;
 
 public sealed class AtlasNavigationTargetSystem : ModSystem
 {
+    private enum NavigationTargetKind
+    {
+        WorldPosition,
+        TownNpc
+    }
+
     private const string ArrowTexturePath = "Atlas/Assets/UI/Frames/arrow";
     private const float TileSize = 16f;
     private const float AutoClearDistanceTiles = 8f;
     private const float SameTargetDistancePixels = 8f;
     private const float EdgePadding = 74f;
-    private const float VisibleTargetPadding = 42f;
+    private const float VisibleTargetPadding = 18f;
     private const float MaxArrowSize = 48f;
     private const float IntroPlayerOffsetY = 78f;
     private const float PulseScaleAmount = 1f;
@@ -36,28 +42,54 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
     private static ulong _clearAnimationStartedUpdateCount;
     private static Vector2 _clearAnimationWorldPosition;
     private static string _clearAnimationDisplayName = string.Empty;
+    private static NavigationTargetKind _targetKind;
+    private static int _targetNpcId = -1;
+    private static int _targetNpcType = -1;
+    private static Vector2 _worldPosition;
+    private static string _displayName = string.Empty;
 
     public static bool Active { get; private set; }
-    public static Vector2 WorldPosition { get; private set; }
+    public static Vector2 WorldPosition => TryResolveActiveTarget(out var worldPosition, out _)
+        ? worldPosition
+        : _worldPosition;
 
-    public static string DisplayName { get; private set; } = string.Empty;
+    public static string DisplayName => TryResolveActiveTarget(out _, out var displayName)
+        ? displayName
+        : _displayName;
 
     public static bool Toggle(Vector2 worldPosition, string displayName)
     {
         if (Active
-            && string.Equals(DisplayName, displayName, StringComparison.Ordinal)
-            && Vector2.DistanceSquared(WorldPosition, worldPosition)
+            && _targetKind == NavigationTargetKind.WorldPosition
+            && string.Equals(_displayName, displayName, StringComparison.Ordinal)
+            && Vector2.DistanceSquared(_worldPosition, worldPosition)
             <= SameTargetDistancePixels * SameTargetDistancePixels)
         {
             Clear();
             return false;
         }
 
-        WorldPosition = worldPosition;
-        DisplayName = displayName;
-        _startedUpdateCount = Main.GameUpdateCount;
-        StopClearAnimation();
-        Active = true;
+        SetActiveTarget(NavigationTargetKind.WorldPosition, worldPosition, displayName);
+        return true;
+    }
+
+    public static bool ToggleNpc(int npcId)
+    {
+        if (!TryResolveNpc(npcId, out var npc))
+        {
+            return false;
+        }
+
+        if (Active
+            && _targetKind == NavigationTargetKind.TownNpc
+            && _targetNpcId == npcId
+            && _targetNpcType == npc.type)
+        {
+            Clear();
+            return false;
+        }
+
+        SetActiveTarget(NavigationTargetKind.TownNpc, npc.Center, npc.FullName, npcId, npc.type);
         return true;
     }
 
@@ -69,8 +101,11 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         }
 
         Active = false;
-        DisplayName = string.Empty;
-        WorldPosition = Vector2.Zero;
+        _displayName = string.Empty;
+        _worldPosition = Vector2.Zero;
+        _targetKind = NavigationTargetKind.WorldPosition;
+        _targetNpcId = -1;
+        _targetNpcType = -1;
         _startedUpdateCount = 0;
     }
 
@@ -97,8 +132,14 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         }
 
         var player = Main.LocalPlayer;
+        if (!TryResolveActiveTarget(out var worldPosition, out _))
+        {
+            Clear();
+            return;
+        }
+
         if (!player.active
-            || Vector2.DistanceSquared(player.Center, WorldPosition)
+            || Vector2.DistanceSquared(player.Center, worldPosition)
             <= MathF.Pow(AutoClearDistanceTiles * TileSize, 2f))
         {
             Clear();
@@ -118,7 +159,7 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         layers.Insert(mouseTextIndex, new LegacyGameInterfaceLayer(
             "Atlas: Navigation Arrow",
             DrawNavigationArrow,
-            InterfaceScaleType.UI));
+            InterfaceScaleType.Game));
     }
 
     public override void OnWorldUnload()
@@ -152,7 +193,13 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
             return true;
         }
 
-        var direction = WorldPosition - player.Center;
+        if (!TryResolveActiveTarget(out var worldPosition, out var displayName))
+        {
+            Clear();
+            return true;
+        }
+
+        var direction = worldPosition - player.Center;
         if (direction.LengthSquared() <= 0.01f)
         {
             return true;
@@ -160,7 +207,7 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
 
         direction.Normalize();
 
-        var targetScreenPosition = WorldPosition - Main.screenPosition;
+        var targetScreenPosition = worldPosition - Main.screenPosition;
         var visibleTarget = IsOnScreen(targetScreenPosition);
         var arrowPosition = visibleTarget
             ? targetScreenPosition - direction * VisibleTargetPadding
@@ -169,7 +216,7 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         var routeAgeTicks = GetRouteAgeTicks();
         arrowPosition = GetAnimatedArrowPosition(player, arrowPosition, routeAgeTicks);
         DrawArrow(Main.spriteBatch, arrowPosition, direction, routeAgeTicks);
-        DrawTargetLabel(Main.spriteBatch, arrowPosition, player.Center, routeAgeTicks);
+        DrawTargetLabel(Main.spriteBatch, arrowPosition, player.Center, routeAgeTicks, displayName, worldPosition);
         return true;
     }
 
@@ -388,6 +435,55 @@ public sealed class AtlasNavigationTargetSystem : ModSystem
         _clearAnimationStartedUpdateCount = 0;
         _clearAnimationWorldPosition = Vector2.Zero;
         _clearAnimationDisplayName = string.Empty;
+    }
+
+    private static void SetActiveTarget(
+        NavigationTargetKind targetKind,
+        Vector2 worldPosition,
+        string displayName,
+        int targetNpcId = -1,
+        int targetNpcType = -1)
+    {
+        _targetKind = targetKind;
+        _targetNpcId = targetNpcId;
+        _targetNpcType = targetNpcType;
+        _worldPosition = worldPosition;
+        _displayName = displayName;
+        _startedUpdateCount = Main.GameUpdateCount;
+        StopClearAnimation();
+        Active = true;
+    }
+
+    private static bool TryResolveActiveTarget(out Vector2 worldPosition, out string displayName)
+    {
+        if (_targetKind == NavigationTargetKind.TownNpc)
+        {
+            if (!TryResolveNpc(_targetNpcId, out var npc) || npc.type != _targetNpcType)
+            {
+                worldPosition = _worldPosition;
+                displayName = _displayName;
+                return false;
+            }
+
+            _worldPosition = npc.Center;
+            _displayName = npc.FullName;
+        }
+
+        worldPosition = _worldPosition;
+        displayName = _displayName;
+        return true;
+    }
+
+    private static bool TryResolveNpc(int npcId, out NPC npc)
+    {
+        if (npcId >= 0 && npcId < Main.maxNPCs)
+        {
+            npc = Main.npc[npcId];
+            return npc is { active: true, isLikeATownNPC: true };
+        }
+
+        npc = null!;
+        return false;
     }
 
     private static double GetClearAnimationAgeTicks()
