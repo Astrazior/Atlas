@@ -45,7 +45,7 @@ public sealed class AtlasCustomPointMapLayer : ModMapLayer
     public override void Draw(ref MapOverlayDrawContext context, ref string text)
     {
         HoveredPoint = null;
-        if (AtlasCleanMapSystem.IsActive || !Main.mapFullscreen)
+        if (AtlasCleanMapSystem.IsActive)
         {
             return;
         }
