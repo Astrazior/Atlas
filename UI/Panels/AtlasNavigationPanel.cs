@@ -615,7 +615,8 @@ public sealed class AtlasNavigationPanel : UIElement
             return false;
         }
 
-        foreach (var playerPoint in AtlasPlayerPointResolver.Resolve().Where(playerPoint => playerPoint.Kind == kind))
+        foreach (var playerPoint in AtlasPlayerPointResolver.Resolve()
+                     .Where(playerPoint => playerPoint.Kind == kind && playerPoint.FavoriteAllowed))
         {
             point = playerPoint;
             return true;
