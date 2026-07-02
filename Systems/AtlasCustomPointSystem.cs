@@ -143,13 +143,11 @@ public sealed class AtlasCustomPointSystem : ModSystem
             return false;
         }
 
-        if (Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient)
-        {
-            AtlasMultiplayerSystem.RequestUpdateMarker(id, name, iconKey, hidden, shared);
-            return true;
-        }
+        if (Main.netMode != Terraria.ID.NetmodeID.MultiplayerClient)
+            return UpdatePointFromAuthority(id, name, iconKey, hidden, shared);
+        AtlasMultiplayerSystem.RequestUpdateMarker(id, name, iconKey, hidden, shared);
+        return true;
 
-        return UpdatePointFromAuthority(id, name, iconKey, hidden, shared);
     }
 
     public static bool RequestRemovePoint(int id)
@@ -159,13 +157,10 @@ public sealed class AtlasCustomPointSystem : ModSystem
             return false;
         }
 
-        if (Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient)
-        {
-            AtlasMultiplayerSystem.RequestDeleteMarker(id);
-            return true;
-        }
+        if (Main.netMode != Terraria.ID.NetmodeID.MultiplayerClient) return RemovePointFromAuthority(id);
+        AtlasMultiplayerSystem.RequestDeleteMarker(id);
+        return true;
 
-        return RemovePointFromAuthority(id);
     }
 
     public static AtlasCustomPointInfo CreatePointFromAuthority(

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Atlas.Data.Models;
 using Terraria.ID;
 
@@ -126,41 +127,41 @@ public static class AtlasCustomMarkerIconCatalog
         new(
             "Mods.Atlas.UI.CustomPoints.IconPages.Atlas",
             [
-                new("icon_00", "Atlas/Assets/UI/CustomMarkers/icon_00"),
-                new("icon_01", "Atlas/Assets/UI/CustomMarkers/icon_01"),
-                new("icon_02", "Atlas/Assets/UI/CustomMarkers/icon_02"),
-                new("icon_03", "Atlas/Assets/UI/CustomMarkers/icon_03"),
-                new("icon_04", "Atlas/Assets/UI/CustomMarkers/icon_04"),
-                new("icon_05", "Atlas/Assets/UI/CustomMarkers/icon_05"),
-                new("icon_06", "Atlas/Assets/UI/CustomMarkers/icon_06"),
-                new("icon_07", "Atlas/Assets/UI/CustomMarkers/icon_07"),
-                new("icon_8", "Atlas/Assets/UI/CustomMarkers/icon_8"),
-                new("icon_9", "Atlas/Assets/UI/CustomMarkers/icon_9"),
-                new("icon_10", "Atlas/Assets/UI/CustomMarkers/icon_10"),
-                new("icon_11", "Atlas/Assets/UI/CustomMarkers/icon_11"),
-                new("icon_12", "Atlas/Assets/UI/CustomMarkers/icon_12"),
-                new("icon_13", "Atlas/Assets/UI/CustomMarkers/icon_13"),
-                new("icon_14", "Atlas/Assets/UI/CustomMarkers/icon_14"),
-                new("icon_15", "Atlas/Assets/UI/CustomMarkers/icon_15"),
-                new("icon_16", "Atlas/Assets/UI/CustomMarkers/icon_16"),
-                new("icon_17", "Atlas/Assets/UI/CustomMarkers/icon_17"),
-                new("icon_18", "Atlas/Assets/UI/CustomMarkers/icon_18"),
-                new("icon_19", "Atlas/Assets/UI/CustomMarkers/icon_19"),
-                new("icon_20", "Atlas/Assets/UI/CustomMarkers/icon_20"),
-                new("icon_21", "Atlas/Assets/UI/CustomMarkers/icon_21"),
-                new("icon_22", "Atlas/Assets/UI/CustomMarkers/icon_22"),
-                new("icon_23", "Atlas/Assets/UI/CustomMarkers/icon_23"),
-                new("icon_24", "Atlas/Assets/UI/CustomMarkers/icon_24"),
-                new("icon_25", "Atlas/Assets/UI/CustomMarkers/icon_25"),
-                new("icon_26", "Atlas/Assets/UI/CustomMarkers/icon_26"),
-                new("icon_27", "Atlas/Assets/UI/CustomMarkers/icon_27"),
-                new("icon_28", "Atlas/Assets/UI/CustomMarkers/icon_28"),
-                new("icon_29", "Atlas/Assets/UI/CustomMarkers/icon_29"),
-                new("icon_30", "Atlas/Assets/UI/CustomMarkers/icon_30")
+                new AtlasCustomMarkerIconInfo("icon_00", "Atlas/Assets/UI/CustomMarkers/icon_00"),
+                new AtlasCustomMarkerIconInfo("icon_01", "Atlas/Assets/UI/CustomMarkers/icon_01"),
+                new AtlasCustomMarkerIconInfo("icon_02", "Atlas/Assets/UI/CustomMarkers/icon_02"),
+                new AtlasCustomMarkerIconInfo("icon_03", "Atlas/Assets/UI/CustomMarkers/icon_03"),
+                new AtlasCustomMarkerIconInfo("icon_04", "Atlas/Assets/UI/CustomMarkers/icon_04"),
+                new AtlasCustomMarkerIconInfo("icon_05", "Atlas/Assets/UI/CustomMarkers/icon_05"),
+                new AtlasCustomMarkerIconInfo("icon_06", "Atlas/Assets/UI/CustomMarkers/icon_06"),
+                new AtlasCustomMarkerIconInfo("icon_07", "Atlas/Assets/UI/CustomMarkers/icon_07"),
+                new AtlasCustomMarkerIconInfo("icon_8", "Atlas/Assets/UI/CustomMarkers/icon_8"),
+                new AtlasCustomMarkerIconInfo("icon_9", "Atlas/Assets/UI/CustomMarkers/icon_9"),
+                new AtlasCustomMarkerIconInfo("icon_10", "Atlas/Assets/UI/CustomMarkers/icon_10"),
+                new AtlasCustomMarkerIconInfo("icon_11", "Atlas/Assets/UI/CustomMarkers/icon_11"),
+                new AtlasCustomMarkerIconInfo("icon_12", "Atlas/Assets/UI/CustomMarkers/icon_12"),
+                new AtlasCustomMarkerIconInfo("icon_13", "Atlas/Assets/UI/CustomMarkers/icon_13"),
+                new AtlasCustomMarkerIconInfo("icon_14", "Atlas/Assets/UI/CustomMarkers/icon_14"),
+                new AtlasCustomMarkerIconInfo("icon_15", "Atlas/Assets/UI/CustomMarkers/icon_15"),
+                new AtlasCustomMarkerIconInfo("icon_16", "Atlas/Assets/UI/CustomMarkers/icon_16"),
+                new AtlasCustomMarkerIconInfo("icon_17", "Atlas/Assets/UI/CustomMarkers/icon_17"),
+                new AtlasCustomMarkerIconInfo("icon_18", "Atlas/Assets/UI/CustomMarkers/icon_18"),
+                new AtlasCustomMarkerIconInfo("icon_19", "Atlas/Assets/UI/CustomMarkers/icon_19"),
+                new AtlasCustomMarkerIconInfo("icon_20", "Atlas/Assets/UI/CustomMarkers/icon_20"),
+                new AtlasCustomMarkerIconInfo("icon_21", "Atlas/Assets/UI/CustomMarkers/icon_21"),
+                new AtlasCustomMarkerIconInfo("icon_22", "Atlas/Assets/UI/CustomMarkers/icon_22"),
+                new AtlasCustomMarkerIconInfo("icon_23", "Atlas/Assets/UI/CustomMarkers/icon_23"),
+                new AtlasCustomMarkerIconInfo("icon_24", "Atlas/Assets/UI/CustomMarkers/icon_24"),
+                new AtlasCustomMarkerIconInfo("icon_25", "Atlas/Assets/UI/CustomMarkers/icon_25"),
+                new AtlasCustomMarkerIconInfo("icon_26", "Atlas/Assets/UI/CustomMarkers/icon_26"),
+                new AtlasCustomMarkerIconInfo("icon_27", "Atlas/Assets/UI/CustomMarkers/icon_27"),
+                new AtlasCustomMarkerIconInfo("icon_28", "Atlas/Assets/UI/CustomMarkers/icon_28"),
+                new AtlasCustomMarkerIconInfo("icon_29", "Atlas/Assets/UI/CustomMarkers/icon_29"),
+                new AtlasCustomMarkerIconInfo("icon_30", "Atlas/Assets/UI/CustomMarkers/icon_30")
             ])
     ];
 
-    public static readonly AtlasCustomMarkerIconInfo[] Icons = CreateIcons();
+    private static readonly AtlasCustomMarkerIconInfo[] Icons = CreateIcons();
 
     public static string NormalizeKey(string? key)
     {
@@ -199,12 +200,9 @@ public static class AtlasCustomMarkerIconCatalog
 
         for (var pageIndex = 0; pageIndex < Pages.Length; pageIndex++)
         {
-            foreach (var icon in Pages[pageIndex].Icons)
+            if (Pages[pageIndex].Icons.Any(icon => icon.Key.Equals(key, StringComparison.Ordinal)))
             {
-                if (icon.Key.Equals(key, StringComparison.Ordinal))
-                {
-                    return pageIndex;
-                }
+                return pageIndex;
             }
         }
 

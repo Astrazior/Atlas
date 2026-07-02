@@ -1,8 +1,10 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.ModLoader;
 
 namespace Atlas.UI.Rendering;
 
@@ -38,8 +40,11 @@ internal static class AtlasPlayerHeadRenderer
 
             return true;
         }
-        catch
+        catch (Exception exception)
         {
+            ModContent.GetInstance<Atlas>().Logger.Debug(
+                "Failed to draw Atlas player head.",
+                exception);
             return false;
         }
     }
