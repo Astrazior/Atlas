@@ -5,6 +5,7 @@ using Atlas.Data.Models;
 using Atlas.Data.Resolvers;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 
@@ -90,7 +91,18 @@ public sealed class AtlasCustomPointSystem : ModSystem
 
     public static int GetNextPointNumber()
     {
-        return Points.Count + 1;
+        var usedNumbers = Points
+            .Select(static point => TryGetDefaultMarkerNumber(point.Name, out var number) ? number : 0)
+            .Where(static number => number > 0)
+            .ToHashSet();
+
+        var number = 1;
+        while (usedNumbers.Contains(number))
+        {
+            number++;
+        }
+
+        return number;
     }
 
     public static bool CanCreatePoint()
@@ -262,6 +274,32 @@ public sealed class AtlasCustomPointSystem : ModSystem
     {
         creatorDisplayName = creatorDisplayName.Trim();
         return creatorDisplayName.Length == 0 ? "Unknown" : creatorDisplayName;
+    }
+
+    private static bool TryGetDefaultMarkerNumber(string name, out int number)
+    {
+        number = 0;
+        name = name.Trim();
+        foreach (var prefix in GetDefaultMarkerPrefixes())
+        {
+            if (!name.StartsWith(prefix, StringComparison.Ordinal)
+                || !int.TryParse(name[prefix.Length..], out number)
+                || number <= 0)
+            {
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static IEnumerable<string> GetDefaultMarkerPrefixes()
+    {
+        yield return Language.GetTextValue("Mods.Atlas.UI.CustomPoints.DefaultName", string.Empty);
+        yield return "Marker ";
+        yield return "\u041c\u0435\u0442\u043a\u0430 ";
     }
 
     private static TagCompound ToTag(AtlasCustomPointInfo point)
