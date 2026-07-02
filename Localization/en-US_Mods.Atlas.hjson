@@ -64,6 +64,8 @@ UI: {
 	PlayerPoints: {
 		Title: Player
 		Empty: Player landmarks are currently unavailable.
+		PointsSection: Player points
+		OtherPlayersSection: Other players
 		CurrentPosition: Current position
 		OtherPlayerPosition: Player: {0}
 		WorldSpawn: World spawn

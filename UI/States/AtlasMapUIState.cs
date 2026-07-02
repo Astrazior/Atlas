@@ -519,7 +519,7 @@ public sealed class AtlasMapUIState : UIState
     {
         var center = new Vector2(bounds.X + 20f, bounds.Y + 18f);
         
-        if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, center, 1f, iconColor.A / 255f))
+        if (AtlasPlayerHeadRenderer.TryDraw(center, 1f, iconColor.A / 255f))
         {
             return;
         }

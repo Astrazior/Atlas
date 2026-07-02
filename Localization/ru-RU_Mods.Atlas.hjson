@@ -64,6 +64,8 @@ UI: {
 	PlayerPoints: {
 		Title: Игрок
 		Empty: Личные ориентиры игрока сейчас недоступны.
+		PointsSection: Точки игрока
+		OtherPlayersSection: Другие игроки
 		CurrentPosition: Текущая позиция
 		OtherPlayerPosition: Игрок: {0}
 		WorldSpawn: Мировой спавн

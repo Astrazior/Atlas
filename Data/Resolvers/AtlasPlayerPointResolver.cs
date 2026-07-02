@@ -15,7 +15,7 @@ public static class AtlasPlayerPointResolver
     public static List<AtlasPlayerPointInfo> Resolve()
     {
         var player = Main.LocalPlayer;
-        var points = ResolveActivePlayerPositions();
+        var points = ResolveActivePlayerPositions(includeLocalPlayer: true);
 
         points.Add(CreateTilePoint(
                 AtlasPlayerPointKind.WorldSpawn,
@@ -59,19 +59,26 @@ public static class AtlasPlayerPointResolver
         return points;
     }
 
-    private static List<AtlasPlayerPointInfo> ResolveActivePlayerPositions()
+    public static List<AtlasPlayerPointInfo> ResolveOtherPlayers()
+    {
+        return ResolveActivePlayerPositions(includeLocalPlayer: false);
+    }
+
+    private static List<AtlasPlayerPointInfo> ResolveActivePlayerPositions(bool includeLocalPlayer)
     {
         var points = new List<AtlasPlayerPointInfo>();
         foreach (var identity in AtlasMultiplayerSystem.GetActivePlayerIdentities())
         {
+            var isLocalPlayer = identity.PlayerSlot == Main.myPlayer;
             if (identity.PlayerSlot < 0
                 || identity.PlayerSlot >= Main.maxPlayers
-                || Main.player[identity.PlayerSlot] is not { active: true } player)
+                || Main.player[identity.PlayerSlot] is not { active: true } player
+                || isLocalPlayer != includeLocalPlayer)
             {
                 continue;
             }
 
-            var displayName = identity.PlayerSlot == Main.myPlayer
+            var displayName = isLocalPlayer
                 ? Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.CurrentPosition")
                 : Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.OtherPlayerPosition", identity.DisplayName);
 
@@ -82,10 +89,10 @@ public static class AtlasPlayerPointResolver
                 ItemID.Compass,
                 AtlasPlayerPointIconKind.PlayerHead,
                 identity.PlayerSlot,
-                identity.PlayerSlot == Main.myPlayer));
+                isLocalPlayer));
         }
 
-        if (points.Count != 0 || Main.LocalPlayer is not { active: true } localPlayer)
+        if (!includeLocalPlayer || points.Count != 0 || Main.LocalPlayer is not { active: true } localPlayer)
         {
             return points;
         }

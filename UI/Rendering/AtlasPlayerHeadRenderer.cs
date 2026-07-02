@@ -1,22 +1,25 @@
 using System;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
 using Terraria;
-using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace Atlas.UI.Rendering;
 
 internal static class AtlasPlayerHeadRenderer
 {
-    private static readonly Rectangle HeadSource = new(0, 0, 40, 56);
-    private static readonly Vector2 HeadOrigin = new(20f, 18f);
-
-    public static bool TryDraw(SpriteBatch spriteBatch, Vector2 center, float scale, float opacity = 1f)
+    public static bool TryDraw(Vector2 center, float scale, float opacity = 1f)
     {
-        var player = Main.LocalPlayer;
-        if (player is null || !player.active)
+        return TryDraw(Main.LocalPlayer, center, scale, opacity);
+    }
+
+    public static bool TryDraw(int playerSlot, Vector2 center, float scale, float opacity = 1f)
+    {
+        return playerSlot is >= 0 and < Main.maxPlayers && TryDraw(Main.player[playerSlot], center, scale, opacity);
+    }
+
+    private static bool TryDraw(Player player, Vector2 center, float scale, float opacity)
+    {
+        if (!player.active)
         {
             return false;
         }
@@ -29,14 +32,8 @@ internal static class AtlasPlayerHeadRenderer
                 return false;
             }
 
-            DrawLayer(spriteBatch, TextureAssets.Players[0, 0], center, player.skinColor * opacity, scale);
-            DrawLayer(spriteBatch, TextureAssets.Players[0, 2], center, player.eyeColor * opacity, scale);
-            DrawLayer(spriteBatch, TextureAssets.Players[0, 1], center, Color.White * opacity, scale);
-
-            if (player.hair >= 0 && player.hair < TextureAssets.PlayerHair.Length)
-            {
-                DrawLayer(spriteBatch, TextureAssets.PlayerHair[player.hair], center, player.hairColor * opacity, scale);
-            }
+            var borderColor = player.team > 0 ? Main.teamColor[player.team] : Color.Black;
+            Main.MapPlayerRenderer.DrawPlayerHead(Main.Camera, player, center, opacity, scale, borderColor);
 
             return true;
         }
@@ -47,30 +44,5 @@ internal static class AtlasPlayerHeadRenderer
                 exception);
             return false;
         }
-    }
-
-    private static void DrawLayer(
-        SpriteBatch spriteBatch,
-        Asset<Texture2D> asset,
-        Vector2 center,
-        Color color,
-        float scale)
-    {
-        var texture = asset.Value;
-        if (texture is null || texture.IsDisposed)
-        {
-            return;
-        }
-
-        spriteBatch.Draw(
-            texture,
-            center,
-            HeadSource,
-            color,
-            0f,
-            HeadOrigin,
-            scale,
-            SpriteEffects.None,
-            0f);
     }
 }

@@ -395,7 +395,7 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private static void DrawPlayerHeadHeaderIcon(SpriteBatch spriteBatch, Vector2 position)
     {
-        if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, position, 1f))
+        if (AtlasPlayerHeadRenderer.TryDraw(position, 1f))
         {
             return;
         }
@@ -536,50 +536,30 @@ public sealed class AtlasNavigationPanel : UIElement
         switch (favorite.Target.Kind)
         {
             case AtlasFavoriteTargetKind.TownNpc:
-                if (TryResolveFavoriteNpc(favorite.Target.Key, out var npcId))
-                {
-                    _entryList.Add(new AtlasNpcRow(npcId));
-                    return true;
-                }
-
-                return false;
+                if (!TryResolveFavoriteNpc(favorite.Target.Key, out var npcId)) return false;
+                _entryList.Add(new AtlasNpcRow(npcId));
+                return true;
 
             case AtlasFavoriteTargetKind.PlayerPoint:
-                if (TryResolveFavoritePlayerPoint(favorite.Target.Key, out var playerPoint))
-                {
-                    _entryList.Add(new AtlasPlayerPointRow(playerPoint));
-                    return true;
-                }
-
-                return false;
+                if (!TryResolveFavoritePlayerPoint(favorite.Target.Key, out var playerPoint)) return false;
+                _entryList.Add(new AtlasPlayerPointRow(playerPoint));
+                return true;
 
             case AtlasFavoriteTargetKind.Pylon:
-                if (TryResolveFavoritePylon(favorite.Target.Key, out var pylon))
-                {
-                    _entryList.Add(new AtlasPylonRow(pylon));
-                    return true;
-                }
-
-                return false;
+                if (!TryResolveFavoritePylon(favorite.Target.Key, out var pylon)) return false;
+                _entryList.Add(new AtlasPylonRow(pylon));
+                return true;
 
             case AtlasFavoriteTargetKind.CustomPoint:
-                if (TryResolveFavoriteCustomPoint(favorite.Target.Key, out var customPoint)
-                    && customPoint is not null)
-                {
-                    _entryList.Add(new AtlasCustomPointRow(customPoint, _requestEditCustomPoint));
-                    return true;
-                }
-
-                return false;
+                if (!TryResolveFavoriteCustomPoint(favorite.Target.Key, out var customPoint)
+                    || customPoint is null) return false;
+                _entryList.Add(new AtlasCustomPointRow(customPoint, _requestEditCustomPoint));
+                return true;
 
             case AtlasFavoriteTargetKind.DeathPoint:
-                if (Main.LocalPlayer.showLastDeath)
-                {
-                    _entryList.Add(new AtlasDeathPointRow(_requestDeleteDeathPoint));
-                    return true;
-                }
-
-                return false;
+                if (!Main.LocalPlayer.showLastDeath) return false;
+                _entryList.Add(new AtlasDeathPointRow(_requestDeleteDeathPoint));
+                return true;
 
             default:
                 return false;
@@ -693,7 +673,10 @@ public sealed class AtlasNavigationPanel : UIElement
 
     private void RefreshPlayerPoints(bool force)
     {
-        var points = AtlasPlayerPointResolver.Resolve();
+        var playerPoints = AtlasPlayerPointResolver.Resolve();
+        var otherPlayers = AtlasPlayerPointResolver.ResolveOtherPlayers();
+        var points = new List<AtlasPlayerPointInfo>(playerPoints);
+        points.AddRange(otherPlayers);
         var pointKeys = points
             .Select(GetPlayerPointKey)
             .ToList();
@@ -710,12 +693,30 @@ public sealed class AtlasNavigationPanel : UIElement
         _entryList.Clear();
         _emptyText.Remove();
 
-        if (points.Count == 0)
+        switch (playerPoints.Count)
         {
-            ShowEmpty("Mods.Atlas.UI.PlayerPoints.Empty");
+            case 0 when otherPlayers.Count == 0:
+                ShowEmpty("Mods.Atlas.UI.PlayerPoints.Empty");
+                return;
+            case > 0:
+                _entryList.Add(new AtlasCustomPointSectionHeader(
+                    () => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.PointsSection")));
+                AddPlayerPointRows(playerPoints);
+                break;
+        }
+
+        if (otherPlayers.Count == 0)
+        {
             return;
         }
 
+        _entryList.Add(new AtlasCustomPointSectionHeader(
+            () => Language.GetTextValue("Mods.Atlas.UI.PlayerPoints.OtherPlayersSection")));
+        AddPlayerPointRows(otherPlayers);
+    }
+
+    private void AddPlayerPointRows(List<AtlasPlayerPointInfo> points)
+    {
         foreach (var point in points)
         {
             var row = new AtlasPlayerPointRow(point);

@@ -82,7 +82,7 @@ public sealed class AtlasPlayerPointRow : UIElement
             AtlasFavoriteButtonRenderer.TryRequestTooltip(bounds, favoriteTarget);
         }
     }
-    
+
     private static Rectangle GetIconSlot(Rectangle bounds)
     {
         return new Rectangle(
@@ -126,13 +126,9 @@ public sealed class AtlasPlayerPointRow : UIElement
 
     private void DrawPlayerHeadIcon(SpriteBatch spriteBatch, Vector2 center)
     {
-        if (_info.PlayerSlot >= 0 && _info.PlayerSlot != Main.myPlayer)
-        {
-            DrawFallbackItemIcon(spriteBatch, center);
-            return;
-        }
-
-        if (AtlasPlayerHeadRenderer.TryDraw(spriteBatch, center, 1f))
+        if (_info.PlayerSlot >= 0
+            ? AtlasPlayerHeadRenderer.TryDraw(_info.PlayerSlot, center, 1f)
+            : AtlasPlayerHeadRenderer.TryDraw(center, 1f))
         {
             return;
         }
