@@ -38,6 +38,8 @@ UI: {
 		Empty: No favorite landmarks yet.
 		Add: Add to favorites
 		Remove: Remove from favorites
+		Unavailable: Unavailable favorite
+		UnavailableDetails: Target is not available right now.
 	}
 
 	DeathPoints: {

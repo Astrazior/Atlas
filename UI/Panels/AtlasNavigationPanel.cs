@@ -513,7 +513,14 @@ public sealed class AtlasNavigationPanel : UIElement
         var shown = 0;
         foreach (var favorite in AtlasFavoriteSystem.GetFavorites())
         {
-            shown += TryAddFavoriteRow(favorite) ? 1 : 0;
+            if (TryAddFavoriteRow(favorite))
+            {
+                shown++;
+                continue;
+            }
+
+            _entryList.Add(new AtlasUnavailableFavoriteRow(favorite.Target));
+            shown++;
         }
 
         if (shown == 0)

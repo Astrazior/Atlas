@@ -115,10 +115,22 @@ public sealed class AtlasMultiplayerSystem : ModSystem
         Version++;
     }
 
+    public static void UnregisterPlayer(int playerSlot)
+    {
+        if (Main.netMode != NetmodeID.Server || !ServerIdentitiesBySlot.Remove(playerSlot))
+        {
+            return;
+        }
+
+        Version++;
+        SendPermissionSnapshotToAll();
+    }
+
     public static List<AtlasPlayerIdentity> GetActivePlayerIdentities()
     {
         if (Main.netMode == NetmodeID.Server)
         {
+            PruneDisconnectedServerIdentities();
             return ServerIdentitiesBySlot.Values
                 .OrderBy(static identity => identity.PlayerSlot)
                 .ToList();
@@ -281,6 +293,7 @@ public sealed class AtlasMultiplayerSystem : ModSystem
             return;
         }
 
+        PruneDisconnectedServerIdentities();
         foreach (var identity in ServerIdentitiesBySlot.Values)
         {
             SendFullMarkerSync(identity.PlayerSlot);
@@ -498,6 +511,7 @@ public sealed class AtlasMultiplayerSystem : ModSystem
             return;
         }
 
+        PruneDisconnectedServerIdentities();
         foreach (var identity in ServerIdentitiesBySlot.Values)
         {
             SendPermissionSnapshot(identity.PlayerSlot);
@@ -580,10 +594,18 @@ public sealed class AtlasMultiplayerSystem : ModSystem
     {
         if (ServerIdentitiesBySlot.TryGetValue(playerSlot, out identity))
         {
-            return true;
+            if (IsActivePlayerSlot(playerSlot))
+            {
+                return true;
+            }
+
+            ServerIdentitiesBySlot.Remove(playerSlot);
+            Version++;
+            identity = default;
+            return false;
         }
 
-        if (playerSlot < 0 || playerSlot >= Main.maxPlayers || Main.player[playerSlot]?.active != true)
+        if (!IsActivePlayerSlot(playerSlot))
         {
             identity = default;
             return false;
@@ -598,6 +620,32 @@ public sealed class AtlasMultiplayerSystem : ModSystem
             IsHostSlot(playerSlot));
         ServerIdentitiesBySlot[playerSlot] = identity;
         return true;
+    }
+
+    private static void PruneDisconnectedServerIdentities()
+    {
+        var removed = false;
+        foreach (var playerSlot in ServerIdentitiesBySlot.Keys.ToArray())
+        {
+            if (IsActivePlayerSlot(playerSlot))
+            {
+                continue;
+            }
+
+            ServerIdentitiesBySlot.Remove(playerSlot);
+            removed = true;
+        }
+
+        if (removed)
+        {
+            Version++;
+        }
+    }
+
+    private static bool IsActivePlayerSlot(int playerSlot)
+    {
+        return playerSlot is >= 0 and < Main.maxPlayers
+               && Main.player[playerSlot] is { active: true };
     }
 
     private static bool CanServerEditPoint(AtlasPlayerIdentity identity, AtlasCustomPointInfo point)

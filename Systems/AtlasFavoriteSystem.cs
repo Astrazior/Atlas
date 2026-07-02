@@ -21,48 +21,6 @@ public sealed class AtlasFavoriteSystem : ModSystem
         Version++;
     }
 
-    public override void SaveWorldData(TagCompound tag)
-    {
-        if (Favorites.Count == 0)
-        {
-            return;
-        }
-
-        tag["favoriteNextOrder"] = _nextOrder;
-        tag["favorites"] = Favorites
-            .OrderBy(static favorite => favorite.Order)
-            .Select(ToTag)
-            .ToList();
-    }
-
-    public override void LoadWorldData(TagCompound tag)
-    {
-        Favorites.Clear();
-        _nextOrder = tag.ContainsKey("favoriteNextOrder")
-            ? Math.Max(0, tag.GetInt("favoriteNextOrder"))
-            : 0;
-
-        if (!tag.ContainsKey("favorites"))
-        {
-            Version++;
-            return;
-        }
-
-        foreach (var favoriteTag in tag.GetList<TagCompound>("favorites"))
-        {
-            var favorite = FromTag(favoriteTag);
-            if (favorite is null || Contains(favorite.Value.Target))
-            {
-                continue;
-            }
-
-            Favorites.Add(favorite.Value);
-            _nextOrder = Math.Max(_nextOrder, favorite.Value.Order + 1);
-        }
-
-        Version++;
-    }
-
     public static List<AtlasFavoriteEntry> GetFavorites()
     {
         return Favorites
@@ -90,6 +48,36 @@ public sealed class AtlasFavoriteSystem : ModSystem
         }
 
         Version++;
+        AtlasMultiplayerPlayer.CaptureLocalFavorites();
+    }
+
+    public static void ReplaceFavorites(List<AtlasFavoriteEntry> favorites)
+    {
+        Favorites.Clear();
+        _nextOrder = 0;
+
+        foreach (var favorite in favorites.OrderBy(static favorite => favorite.Order))
+        {
+            if (!IsValid(favorite.Target) || Contains(favorite.Target))
+            {
+                continue;
+            }
+
+            Favorites.Add(favorite);
+            _nextOrder = Math.Max(_nextOrder, favorite.Order + 1);
+        }
+
+        Version++;
+    }
+
+    public static List<AtlasFavoriteEntry> FromTags(IList<TagCompound> favoriteTags)
+    {
+        var targets = new HashSet<AtlasFavoriteTarget>();
+        return favoriteTags
+            .Select(FromTag)
+            .Where(favorite => favorite.HasValue && targets.Add(favorite.Value.Target))
+            .Select(static favorite => favorite.GetValueOrDefault())
+            .ToList();
     }
 
     private static bool IsValid(AtlasFavoriteTarget target)
